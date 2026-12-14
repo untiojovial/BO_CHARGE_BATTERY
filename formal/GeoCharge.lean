@@ -57,7 +57,7 @@ theorem amgm_rpow {p z : ℝ} (hp : 1 < p) (hz : 0 < z) : p ≤ z ^ (1 - p) + (p
   have amgm := Real.geom_mean_le_arith_mean2_weighted w1 w2 (rpow_nonneg hz.le (1 - p)) hz.le hw
   have lhs : (z ^ (1 - p)) ^ (1 / p) * z ^ ((p - 1) / p) = 1 := by
     rw [← rpow_mul hz.le, ← rpow_add hz]
-    have : (1 - p) * (1 / p) + (p - 1) / p = 0 := by field_simp; ring
+    have : (1 - p) * (1 / p) + (p - 1) / p = 0 := by field_simp
     rw [this, rpow_zero]
   rw [lhs] at amgm
   have e : 1 / p * z ^ (1 - p) + (p - 1) / p * z = (z ^ (1 - p) + (p - 1) * z) / p := by
@@ -149,6 +149,7 @@ theorem holder_bound {ι : Type*} (S : Finset ι) (c x : ι → ℝ) {p : ℝ} (
       rw [div_rpow (hc k) (hx k).le, show (1 - p) = 1 + -p by ring, rpow_add (hx k), rpow_one,
         rpow_neg (hx k).le]
       field_simp
+      ring
   simp only at H
   rw [e1, e2] at H
   set D := ∑ k ∈ S, c k ^ p * x k ^ (1 - p)

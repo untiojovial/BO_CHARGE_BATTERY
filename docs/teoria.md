@@ -1,6 +1,6 @@
 # Carga óptima en el dominio del SOC: teoría con demostraciones
 
-*Idea 1 de [ANALISIS_E_IDEAS.md](../ANALISIS_E_IDEAS.md). Las proposiciones 1 a 3 están verificadas por máquina en Lean 4 + Mathlib ([formal/](../formal/)); los tests de `tests/` las comprueban numéricamente frente a SLSQP y a búsqueda aleatoria.*
+*Idea 1 de [ANALISIS_E_IDEAS.md](../ANALISIS_E_IDEAS.md). Las proposiciones 1 y 2 (cota de Hölder, su igualdad y la optimalidad del water-filling) están verificadas por máquina en Lean 4.19 + Mathlib ([formal/GeoCharge.lean](../formal/GeoCharge.lean), sin `sorry`, solo los axiomas estándar). La 3 y la 4 se comprueban numéricamente en `tests/`, junto con todo lo anterior, frente a SLSQP y búsqueda aleatoria.*
 
 ## 1. Planteamiento
 
