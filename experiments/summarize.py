@@ -66,7 +66,9 @@ def pilot(path: Path) -> str:
                 return fmt(e["damage"])
             evals = b["best4_search"]["evals"]
             wf, cv, base = b["waterfill"], b["cccv"], b.get("rate_independent")
-            if wf.get("complete") and cv.get("complete") and base is not None:
+            margin = 1.5  # mAh: controllable part only where it clearly exceeds fit error
+            if (wf.get("complete") and cv.get("complete") and base is not None
+                    and min(wf["damage"], cv["damage"]) > base + margin):
                 red = f"{100 * (1 - wf['damage'] / cv['damage']):.1f} % / " \
                       f"{100 * (1 - (wf['damage'] - base) / (cv['damage'] - base)):.0f} %"
             else:
@@ -77,12 +79,50 @@ def pilot(path: Path) -> str:
                        f"{cell('cc')} | {red} |")
         out.append("")
     out.append("Parte controlable = daño − Σ h·b, el daño que no depende de la corriente "
-               "(según el ajuste de las cargas CC). Water-filling: se calcula con las 10 cargas CC "
+               "según el ajuste de las cargas CC (≈ 60, 31 y 20 mAh a 10, 25 y 40 °C). Es una "
+               "extrapolación del ajuste: solo se muestra si ambos daños la superan en más de "
+               "1,5 mAh; a 40 °C el término b llega a superar el daño simulado. Water-filling: se calcula con las 10 cargas CC "
                "de sondeo (comunes a todos los tiempos) y las simulaciones indicadas, que incluyen "
                "las reparaciones del límite de voltaje.")
     out.append("Daño = capacidad perdida por *plating* + SEI en una carga 10→70 % [mAh], "
                "celda LG M50 (5 Ah), DFN isotermo de PyBaMM con parámetros OKane2022.")
     return "\n".join(out)
+
+
+INTERPRETATION = """## Lectura (exploratoria, 14 de diciembre de 2026)
+
+**Sintético.** Con 16 experimentos, aprender a(q) y cargar con water-filling deja un regret
+mediano de 1,2–2,0 %, frente a 3,9–4,6 % de la BO sobre protocolos de 4 escalones (gana en el
+67–93 % de las tareas, Wilcoxon p ≤ 2·10⁻³), y se acerca al mejor protocolo de 4 escalones
+posible conociendo la ley verdadera (1,1–1,4 %). Se mantiene cuando el modelo está mal
+especificado (umbral de *plating* + término SEI). La BO de 4 escalones no supera a elegir el mejor
+de 16 protocolos aleatorios con poca holgura; es un comparador honesto pero mejorable.
+
+**DFN.**
+1. *Aditividad sin memoria:* el daño de protocolos aleatorios se predice desde cargas CC con un
+   error mediano del 3–4 % (máx. 9 %). El supuesto central se sostiene en el modelo isotermo.
+2. *Ley de potencia:* ψ = b + a·I^(p−1) ajusta con R² ≥ 0,99, con p común de 3,8 a 4,9, pero el
+   exponente por celda varía (2,4–7,0). Un p común es una aproximación.
+3. *Comparación a igual tiempo:* con holgura (×1,3–×2,0), el water-filling daña menos que la CC-CV
+   en 8 de 9 casos, pero por poco (0,3–2,5 % del daño total). Un perfil decreciente sencillo
+   (I ∝ 1/(1,5 − q)) gana por décimas en 8 de 9: casi toda la ventaja sobre la CC-CV
+   viene de la forma decreciente, y el error del modelo (3–4 %) es mayor que lo que queda por
+   ganar. Con 60 simulaciones por tiempo, la búsqueda directa de 4 escalones solo
+   lo mejora en 2 de 9 casos (por ≤ 0,3 mAh); el water-filling usa 10 cargas CC comunes.
+4. *Sin holgura (×1,1)* manda el límite de voltaje. Aproximarlo por un límite de corriente u(q)
+   medido con cargas CC falla: el water-filling no completa a 10 °C y pierde frente a la CC-CV
+   a 25 y 40 °C (3,9–4,9 %). La fase CV de la CC-CV aprovecha el límite de voltaje mejor.
+5. *Física:* en esta parametrización (OKane2022), la mayor parte del daño de una carga apenas
+   depende de la forma del protocolo. La temperatura (×3,4 entre 10 y 40 °C al mismo múltiplo de tiempo) y el tiempo de carga
+   (−17 % de 42 a 65 min a 10 °C) pesan mucho más que la forma.
+
+**Qué implica.** La parte matemática está verificada (Lean) y la BO sobre a(q) es claramente más
+eficiente que la BO en el espacio de protocolos cuando el modelo se cumple. En la física simulada,
+el margen por la forma del protocolo es pequeño. El valor práctico estaría en (i) el límite de
+voltaje como restricción de estado (fase de frontera, Pontriaguin) en lugar de u(q), (ii) la
+temperatura como segundo estado, y (iii) la frontera tiempo–daño con su precio del tiempo λ, que
+sí mueve el daño de forma sustancial.
+"""
 
 
 def main():
@@ -93,6 +133,7 @@ def main():
     pilot_path = Path("results/pybamm_pilot.json")
     if pilot_path.exists():
         parts += ["", "## Piloto físico DFN (`experiments/pybamm_pilot.py`)", "", pilot(pilot_path)]
+    parts += ["", INTERPRETATION]
     Path("results/RESULTADOS.md").write_text("\n".join(parts) + "\n")
     print("\n".join(parts))
 

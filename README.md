@@ -34,6 +34,12 @@ python3 -m experiments.summarize
 cd formal && lake build                                      # Lean 4.19.0 + Mathlib v4.19.0
 ```
 
+## Resultados hasta ahora ([detalle](results/RESULTADOS.md))
+
+* **Teoría verificada:** cota de Hölder, su igualdad y optimalidad del water-filling demostradas en Lean (sin `sorry`).
+* **Sintético:** regret mediano de 1,2–2,0 % frente a 3,9–4,6 % de la BO sobre protocolos de 4 escalones, con 16 experimentos (gana en el 67–93 % de las tareas).
+* **DFN (PyBaMM):** la aditividad se cumple (error ~3–4 %). Con holgura de tiempo, el water-filling daña menos que la CC-CV en 8 de 9 casos, pero solo un 0,3–2,5 %, y un perfil decreciente simple rinde igual. Con el tiempo más ajustado manda el límite de voltaje y la CC-CV gana. Siguiente paso: tratar el voltaje como restricción de estado.
+
 ## Estado
 
 Fase exploratoria: nada está prerregistrado todavía. Los dos estudios sirven para decidir si merece la pena congelar un protocolo confirmatorio. Antes de enviar nada hay que repetir la revisión de prioridad bibliográfica (véase la sección 5 de la teoría).
