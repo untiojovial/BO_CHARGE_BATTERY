@@ -55,9 +55,9 @@ def pilot(path: Path) -> str:
                 f"Aditividad en {len(add)} protocolos aleatorios: error relativo mediano "
                 f"{100 * np.median(err):.1f} % (máx. {100 * max(err):.1f} %). "
                 f"Tiempo mínimo factible {run['fastest_min']:.1f} min.", "",
-                "| Tiempo (× mínimo) | min | C media | Water-filling | CC-CV mismo tiempo | "
-                "Decreciente | Mejor 4 escalones (búsqueda DFN) | CC |",
-                "|---|---|---|---|---|---|---|---|"]
+                "| Tiempo (× mínimo) | min | C media | Water-filling (sim.) | CC-CV mismo tiempo | "
+                "Decreciente | Mejor 4 escalones (búsqueda DFN) | CC | Reducción vs CC-CV: total / controlable |",
+                "|---|---|---|---|---|---|---|---|---|"]
         for b in run["budgets"]:
             def cell(key):
                 e = b[key]
@@ -65,10 +65,21 @@ def pilot(path: Path) -> str:
                     return "no completa"
                 return fmt(e["damage"])
             evals = b["best4_search"]["evals"]
+            wf, cv, base = b["waterfill"], b["cccv"], b.get("rate_independent")
+            if wf.get("complete") and cv.get("complete") and base is not None:
+                red = f"{100 * (1 - wf['damage'] / cv['damage']):.1f} % / " \
+                      f"{100 * (1 - (wf['damage'] - base) / (cv['damage'] - base)):.0f} %"
+            else:
+                red = "—"
             out.append(f"| ×{b['stretch']} | {b['tau_min']:.1f} | {b['avg_rate']:.2f} | "
-                       f"**{cell('waterfill')}** | {cell('cccv')} | {cell('decreasing')} | "
-                       f"{cell('best4_search')} ({evals} sim.) | {cell('cc')} |")
+                       f"**{cell('waterfill')}** ({wf.get('sims', 1)}) | {cell('cccv')} | "
+                       f"{cell('decreasing')} | {cell('best4_search')} ({evals} sim.) | "
+                       f"{cell('cc')} | {red} |")
         out.append("")
+    out.append("Parte controlable = daño − Σ h·b, el daño que no depende de la corriente "
+               "(según el ajuste de las cargas CC). Water-filling: se calcula con las 10 cargas CC "
+               "de sondeo (comunes a todos los tiempos) y las simulaciones indicadas, que incluyen "
+               "las reparaciones del límite de voltaje.")
     out.append("Daño = capacidad perdida por *plating* + SEI en una carga 10→70 % [mAh], "
                "celda LG M50 (5 Ah), DFN isotermo de PyBaMM con parámetros OKane2022.")
     return "\n".join(out)

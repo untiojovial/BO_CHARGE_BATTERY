@@ -176,6 +176,26 @@ def surrogate(fit):
     return value, slope
 
 
+def safe_waterfill(cell, value, slope, tau, s_floor, max_repairs=8):
+    """Water-filling with closed-loop repair of the voltage limit.
+
+    The limit u(q) estimated from CC charges is not exact for a varying current.
+    When a charge trips V_MAX at SOC q, the rate of the cell containing q is
+    lowered by 15 % (its floor raised) and the profile is recomputed.  Every
+    attempt is one more simulated charge and is counted."""
+    floor = s_floor.copy()
+    for attempt in range(max_repairs + 1):
+        if H @ floor > tau:
+            return None, attempt
+        wf = waterfill_convex(slope, value, H, tau, floor)
+        trace = cell.charge(1.0 / wf.s, H * wf.s * 3600.0)
+        if trace["complete"]:
+            return (wf, float(trace["loss"][-1]), float(trace["v"].max())), attempt + 1
+        k = int(np.clip(np.searchsorted(EDGES, trace["q"][-1]) - 1, 0, N_CELLS - 1))
+        floor[k] = max(floor[k], wf.s[k] * 1.15)
+    return None, max_repairs + 1
+
+
 def predicted(value, s):
     return float(np.sum(H * value(np.asarray(s))))
 
@@ -220,10 +240,14 @@ def run(temp_c: float, tau_rates, search_evals: int, seed: int, thermal: str):
         tau = floor * stretch  # hours
         avg_rate = (Q1 - Q0) / tau
         entry = {"stretch": stretch, "avg_rate": avg_rate, "tau_min": tau * 60}
-        wf = waterfill_convex(slope, value, H, tau, s_floor)
-        entry["waterfill"] = dict(zip(("damage", "complete", "vmax"), cell.protocol(wf.s)))
-        entry["waterfill"]["rates"] = (1 / wf.s).tolist()
-        entry["waterfill"]["predicted"] = predicted(value, wf.s)
+        found, sims = safe_waterfill(cell, value, slope, tau, s_floor)
+        if found is None:
+            entry["waterfill"] = {"damage": float("nan"), "complete": False, "sims": sims}
+        else:
+            wf, dmg, vmax = found
+            entry["waterfill"] = {"damage": dmg, "complete": True, "vmax": vmax, "sims": sims,
+                                  "rates": (1 / wf.s).tolist(), "predicted": predicted(value, wf.s)}
+        entry["rate_independent"] = float(H @ fit["b"])
         cc = np.full(N_CELLS, tau / (Q1 - Q0))
         entry["cc"] = dict(zip(("damage", "complete", "vmax"), cell.protocol(cc)))
         entry["cccv"] = cell.cccv_matched(tau)
