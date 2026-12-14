@@ -83,3 +83,18 @@ $$y=\sum_k h_k s_k^{1-p}a_k+\varepsilon=w(s)^\top a+\varepsilon:$$
 * **Longitud termodinámica** (Salamon–Berry 1983, Sivak–Crooks 2012): no encontré su aplicación a la carga de baterías de ion-litio.
 
 Lo que, hasta donde he podido ver, es nuevo: (i) la reformulación convexa en el dominio del SOC con solución cerrada de tipo water-filling para $a(q)$, $p$ y $u(q)$ generales; (ii) la cota de Hölder como frontera certificada tiempo–daño; (iii) la BO sobre la función $a(q)$ con observaciones lineales, KG cóncavo y certificado de regret; (iv) la verificación formal en Lean. Hay que repetir esta búsqueda con Google Scholar e IEEE Xplore antes de cualquier envío.
+
+## 6. Fase 2: el límite de voltaje como restricción de estado
+
+**Caso sin memoria (exacto).** Si el voltaje en bornes depende solo de $(q,I)$ y crece con $I$, por ejemplo $V=U(q)+R(q)\,I$, entonces $V\le V_{\max}$ equivale a $I\le u(q)=(V_{\max}-U(q))/R(q)$, y la Proposición 2 da el óptimo exacto con ese $u$.
+
+**Caso con memoria.** En una celda real, $V=g(q,x,I)$ depende de estados internos $x$ (difusión en sólido y electrolito, capas dobles) con $\dot x=f(x,I)$, y $V\le V_{\max}$ es una restricción mixta estado–control. Con regularidad ($\partial g/\partial I>0$), el principio del mínimo de Pontriaguin divide la trayectoria óptima en:
+
+* **arcos de frontera**, donde $g(q,x,I)=V_{\max}$ fija la corriente: es una fase de voltaje constante (CV);
+* **arcos interiores**, donde se minimiza el hamiltoniano. Como el daño $a(q)I^p$ no depende de $x$, si se ignoran los coestados de $x$ (que solo intervienen por anticipar la frontera) se recupera la condición de iso-daño de la Proposición 2.
+
+**Protocolo WF-CV.** Planificar con la corriente de iso-daño $I_k=x\,a_k^{-1/p}$ y, cuando el voltaje toca $V_{\max}$, mantener CV hasta el final de la celda de SOC. Esto aplica la corriente $\approx\min\{I_{\mathrm{plan}}(q),I_{\mathrm{CV}}(t)\}$. Es la proyección miope de la estructura de Pontriaguin: exacta sin memoria, aproximada con ella porque no anticipa el arco de frontera. La escala $x$ se ajusta al tiempo τ midiendo solo tiempos de carga, que cuestan una carga y no un ensayo de vida.
+
+**Características exactas desde la traza.** Si la corriente dentro de una celda no es constante (fase CV), el modelo sigue siendo lineal en $a$:
+$$D=\sum_k h_k b_k+\sum_k a_k F_k(p),\qquad F_k(p)=\int_{\{t:\,q(t)\in\text{celda }k\}}|I(t)|^p\,dt,$$
+y para corriente constante $F_k=h_k I_k^{p-1}$. El término $\sum h_k b_k$ (daño por unidad de carga que no depende de la corriente) es común a todas las cargas completas y entra como una constante desconocida con prior amplio. La BO de la fase 2b usa estas características (`fase2/dfn.py: cell_features`).

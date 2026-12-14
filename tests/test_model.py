@@ -55,3 +55,20 @@ def test_knowledge_gradient_nonnegative_and_certificate_consistent():
     assert cert.optimum_q05 <= cert.optimum_q95
     mean, sd = model.predict(rec.s)
     assert abs(mean - cert.damage_mean) <= 4 * sd + 1e-9 * abs(mean)
+
+
+def test_offset_and_measured_rows():
+    """Rate-independent damage + feature rows given explicitly (phase 2 usage)."""
+    rng, h, q, a, m, tau = world(2)
+    p = 3.0
+    grid = (2.0, 3.0, 4.0)
+    base = 5.0 * float(h @ a)  # large rate-independent damage, common to all charges
+    model = DamageModel(q, h, p_grid=grid, rel_noise=1e-4, offset=True)
+    for s in random_protocols(rng, h, m, tau, 25):
+        rows = {pp: features(s, h, pp)[0] for pp in grid}
+        model.add(None, base + damage(s, a, h, p), rows=rows)
+    model.fit()
+    assert model.p_grid[int(np.argmax(model.weights))] == p
+    assert abs(model.map.offset - base) < 0.05 * base
+    rec = recommend(model, tau, m)
+    assert damage(rec.s, a, h, p) <= waterfill(a, h, tau, p, m).damage * 1.02

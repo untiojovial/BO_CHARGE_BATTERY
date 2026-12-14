@@ -45,6 +45,7 @@ class Posterior:
     cov: NDArray  # posterior covariance
     log_evidence: float
     hyper: tuple
+    offset: float = 0.0  # posterior mean of the rate-independent damage (if modelled)
 
     def sample(self, rng: np.random.Generator, size: int) -> NDArray:
         vals, vecs = np.linalg.eigh(self.cov)
@@ -76,7 +77,8 @@ class DamageModel:
 
     def __init__(self, q: ArrayLike, h: ArrayLike, p_grid=(1.25, 1.5, 1.75, 2.0, 2.5, 3.0),
                  rel_noise: float = 0.05, lengths=(0.08, 0.15, 0.3),
-                 growths=(0.0, 3.0, 6.0, 9.0)):
+                 growths=(0.0, 3.0, 6.0, 9.0), offset: bool = False):
+        self.offset = bool(offset)
         self.q = np.asarray(q, float)
         self.h = np.asarray(h, float)
         self.p_grid = tuple(float(p) for p in p_grid)
@@ -84,13 +86,27 @@ class DamageModel:
         self.lengths = tuple(lengths)
         self.growths = tuple(growths)
         self.protocols: list[NDArray] = []
+        self.feature_rows: list[dict | None] = []
         self.y: list[float] = []
         self.posteriors: list[Posterior] = []
         self.weights = np.full(len(self.p_grid), 1.0 / len(self.p_grid))
 
-    def add(self, protocol: ArrayLike, damage: float) -> None:
-        self.protocols.append(np.asarray(protocol, float))
+    def add(self, protocol: ArrayLike | None, damage: float, rows: dict | None = None) -> None:
+        """Record an experiment.
+
+        ``rows`` optionally maps each p of the grid to the measured feature row
+        (e.g. integrals of |I|^p over each SOC cell of an executed trace, when
+        the current was not the planned one); otherwise the row is computed
+        from the planned protocol."""
+        if rows is None and protocol is None:
+            raise ValueError("give a protocol or feature rows")
+        self.protocols.append(None if protocol is None else np.asarray(protocol, float))
+        self.feature_rows.append(rows)
         self.y.append(float(damage))
+
+    def _design(self, p: float) -> NDArray:
+        return np.array([rows[p] if rows is not None else features(s, self.h, p)[0]
+                         for s, rows in zip(self.protocols, self.feature_rows)])
 
     def fit(self) -> "DamageModel":
         if not self.y:
@@ -98,21 +114,34 @@ class DamageModel:
         y = np.asarray(self.y)
         noise_var = (self.rel_noise * np.abs(y)) ** 2 + 1e-18
         posts = []
+        fracs = (0.02, 0.1, 0.5, 1.0, 2.0) if self.offset else (0.5, 1.0, 2.0)
+        n = self.q.size
         for p in self.p_grid:
-            W = features(np.array(self.protocols), self.h, p)
+            W = self._design(p)
             # Level of a matching the data on average, used to scale the prior.
             level = max(float(np.mean(y / W.sum(axis=1))), 1e-12)
+            if self.offset:  # unknown constant: rate-independent damage, broad prior
+                W = np.column_stack([np.ones(len(y)), W])
             best = None
-            for length, growth, frac in itertools.product(self.lengths, self.growths, (0.5, 1.0, 2.0)):
+            for length, growth, frac in itertools.product(self.lengths, self.growths, fracs):
                 norm = np.exp(growth * self.q).mean()
                 K = kernel(self.q, frac * level / norm, length, growth)
-                prior_mean = np.full(self.q.size, 0.0)
+                prior_mean = np.zeros(W.shape[1])
+                if self.offset:
+                    Kfull = np.zeros((n + 1, n + 1))
+                    Kfull[0, 0] = (2.0 * float(np.max(np.abs(y)))) ** 2
+                    Kfull[1:, 1:] = K
+                    K = Kfull
                 try:
                     mean, cov, ev = _posterior(W, y, noise_var, prior_mean, K)
                 except np.linalg.LinAlgError:
                     continue
                 if best is None or ev > best.log_evidence:
-                    best = Posterior(p, mean, cov, ev, (length, growth, frac))
+                    if self.offset:
+                        best = Posterior(p, mean[1:], cov[1:, 1:], ev, (length, growth, frac),
+                                         offset=float(mean[0]))
+                    else:
+                        best = Posterior(p, mean, cov, ev, (length, growth, frac))
             posts.append(best)
         self.posteriors = posts
         ev = np.array([post.log_evidence for post in posts])
@@ -135,12 +164,16 @@ class DamageModel:
             powers.append(post.p)
         return np.array(coefs), np.array(powers)
 
-    def predict(self, protocol: ArrayLike) -> tuple[float, float]:
-        """Posterior mean and standard deviation of the damage of a protocol (BMA)."""
+    def predict(self, protocol: ArrayLike | None = None, rows: dict | None = None
+                ) -> tuple[float, float]:
+        """Posterior mean and standard deviation of the damage of a protocol (BMA).
+
+        The variance of the offset is not included: it is common to every
+        protocol and does not affect comparisons between them."""
         means, variances = [], []
         for post in self.posteriors:
-            w = features(protocol, self.h, post.p)[0]
-            means.append(w @ post.mean)
+            w = rows[post.p] if rows is not None else features(protocol, self.h, post.p)[0]
+            means.append(w @ post.mean + post.offset)
             variances.append(w @ post.cov @ w)
         means, variances = np.array(means), np.array(variances)
         m = float(self.weights @ means)
