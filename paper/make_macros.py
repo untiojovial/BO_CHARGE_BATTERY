@@ -109,12 +109,22 @@ def structure():
           if r["stretch"] == 1.15 and (r["temp_c"], r["stretch"], "wf_cv") in rel]
     put("StructHOneWins", sum(v < 0 for v in h1), "{:d}")
     put("StructHOneN", len(h1), "{:d}")
-    put("StructHOneBest", -min(h1)); put("StructHOneWorst", -max(h1))
-    put("StructHTwoWorst", max(h2) if h2 else float("nan"), "{:+.1f}")
-    put("StructHTwoBest", min(h2) if h2 else float("nan"), "{:+.1f}")
-    adds = [abs(c["pred"] - c["sim"]) / c["sim"] for r in rows for c in r["additivity_wf_cv"]]
-    put("StructAddErr", 100 * np.median(adds))
-    put("StructAddMax", 100 * max(adds))
+    put("StructGainMax", -min(h1)); put("StructLossMax", max(h1))
+    # Attempt 1 (crashed at 40 C, see deviation 1): its 10 C rows, parsed from the log.
+    import re
+    att = []
+    for line in Path("results/fase2/test_attempt1_failed.txt").read_text().splitlines():
+        m = re.match(r"T=10\.0 .* cccv ([\d.]+)\s+wf_cv ([\d.]+)", line)
+        if m:
+            att.append(100 * (1 - float(m.group(2)) / float(m.group(1))))
+    put("StructAttemptLo", min(att)); put("StructAttemptHi", max(att))
+    now10 = [-rel[(10.0, s_, "wf_cv")] for s_ in (1.15, 1.3, 1.6, 2.0)]
+    put("StructTenLo", min(now10)); put("StructTenHi", max(now10))
+    put("StructHTwoWorst", -max(h2)); put("StructHTwoBest", -min(h2))
+    for temp, name in ((10.0, "StructAddTen"), (40.0, "StructAddForty")):
+        errs = [abs(c["pred"] - c["sim"]) / c["sim"] for r in rows if r["temp_c"] == temp
+                for c in r["additivity_wf_cv"] if abs(c["time_min"] / r["tau_min"] - 1) <= 0.10]
+        put(name, 100 * np.median(errs))
     best4 = [rel[(r["temp_c"], r["stretch"], "best4_cv")] - rel[(r["temp_c"], r["stretch"], "wf_cv")]
              for r in rows if (r["temp_c"], r["stretch"], "best4_cv") in rel
              and (r["temp_c"], r["stretch"], "wf_cv") in rel]
@@ -122,6 +132,10 @@ def structure():
            for r in rows if (r["temp_c"], r["stretch"], "dec_cv") in rel
            and (r["temp_c"], r["stretch"], "wf_cv") in rel]
     put("StructBestFourBetter", sum(v < 0 for v in best4), "{:d}")
+    spread = max(100 * (max(r[f]["damage"] for f in ("wf_cv", "dec_cv", "best4_cv"))
+                        / min(r[f]["damage"] for f in ("wf_cv", "dec_cv", "best4_cv")) - 1)
+                 for r in rows)
+    put("StructShapeSpread", spread)
     put("StructDecBetter", sum(v < 0 for v in dec), "{:d}")
     put("StructN", len(rows), "{:d}")
     put("StructBestFourRuns", int(np.median([r["best4_cv"]["runs"] for r in rows])), "{:d}")
@@ -167,8 +181,9 @@ def loop():
     put("LoopTimeCharges", int(np.median([r["time_charges"] for r in rows])), "{:d}")
 
 
-PENDING = ["StructHOneWins", "StructHOneN", "StructHOneBest", "StructHOneWorst", "StructHTwoWorst",
-           "StructHTwoBest", "StructAddErr", "StructAddMax", "StructBestFourBetter",
+PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
+           "StructHTwoBest", "StructAddTen", "StructAddForty", "StructBestFourBetter",
+           "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread",
            "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
            "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges"]
 

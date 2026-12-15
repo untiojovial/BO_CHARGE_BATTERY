@@ -2,6 +2,24 @@
 
 Generado por `python -m fase2.report` a partir de `results/fase2/*.json`. Hipótesis en [fase2/PROTOCOLO_FASE2.md](../../fase2/PROTOCOLO_FASE2.md).
 
+## 2a · Estructura, test (confirmatorio)
+
+| T (°C) | térmico | τ/τmín | τ (min) | CC-CV (mAh) | WF-CV | dec-CV | mejor 4-CV | WF-CV vs CC-CV | dec-CV vs CC-CV | mejor 4-CV vs CC-CV | T máx WF-CV (°C) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | isothermal | 1.15 | 33.7 | 93.10 | **91.72** | 91.69 | 91.79 | -1.48 % | -1.51 % | -1.41 % | 10.0 |
+| 10 | isothermal | 1.3 | 38.1 | 83.00 | **81.46** | 81.58 | 81.63 | -1.85 % | -1.70 % | -1.65 % | 10.0 |
+| 10 | isothermal | 1.6 | 46.9 | 73.97 | **72.19** | 72.42 | 72.41 | -2.42 % | -2.10 % | -2.11 % | 10.0 |
+| 10 | isothermal | 2.0 | 58.7 | 67.46 | **65.86** | 66.05 | 66.04 | -2.37 % | -2.09 % | -2.10 % | 10.0 |
+| 40 | isothermal | 1.15 | 15.2 | 27.65 | **27.35** | 27.15 | 27.21 | -1.07 % | -1.82 % | -1.59 % | 40.0 |
+| 40 | isothermal | 1.3 | 17.2 | 24.46 | **24.12** | 24.01 | 24.04 | -1.39 % | -1.84 % | -1.70 % | 40.0 |
+| 40 | isothermal | 1.6 | 21.1 | 21.82 | **21.62** | 21.45 | 21.46 | -0.92 % | -1.70 % | -1.67 % | 40.0 |
+| 40 | isothermal | 2.0 | 26.4 | 20.26 | **20.52** | 20.09 | 20.09 | +1.29 % | -0.83 % | -0.84 % | 40.0 |
+
+* **H1** WF-CV < CC-CV con τ ∈ {1,3; 1,6; 2,0}: 5 de 6 (criterio: ≥ 5 de 6) → **se cumple**
+* **H2** WF-CV ≤ CC-CV con τ = 1,15: diferencias -1.48 %, -1.07 % → **se cumple**
+* **H3** aditividad 10 °C isothermal: mediana 5.4 % (n = 24, cargas a ±10 % de τ) → **no se cumple**
+* **H3** aditividad 40 °C isothermal: mediana 4.2 % (n = 24, cargas a ±10 % de τ) → **se cumple**
+
 ## 2a · Desarrollo, 25 °C
 
 | T (°C) | térmico | τ/τmín | τ (min) | CC-CV (mAh) | WF-CV | dec-CV | mejor 4-CV | WF-CV vs CC-CV | dec-CV vs CC-CV | mejor 4-CV vs CC-CV | T máx WF-CV (°C) |
