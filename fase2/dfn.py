@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 import pybamm
+from scipy.optimize import nnls
 
 Q0, Q1 = 0.10, 0.70
 N_CELLS = 12
@@ -145,9 +146,9 @@ def fit_power_law(psi: np.ndarray) -> dict:
         for k in range(N_CELLS):
             ok = np.isfinite(psi[:, k])
             X = np.column_stack([np.ones(ok.sum()), rates[ok] ** alpha])
-            coef, *_ = np.linalg.lstsq(X, psi[ok, k], rcond=None)
-            if coef[0] < 0:
-                coef = np.array([0.0, (X[:, 1] @ psi[ok, k]) / (X[:, 1] @ X[:, 1])])
+            # b, a >= 0 (deviation 1 of PROTOCOLO_FASE2.md: unconstrained least
+            # squares gave a < 0 in a cell reached by only two probe rates).
+            coef, _ = nnls(X, psi[ok, k])
             b[k], a[k] = coef
             sse += float(np.sum((X @ coef - psi[ok, k]) ** 2))
         if best is None or sse < best[0]:
@@ -155,6 +156,13 @@ def fit_power_law(psi: np.ndarray) -> dict:
     sse, alpha, a, b = best
     ok = np.isfinite(psi)
     total = float(np.sum((psi[ok] - psi[ok].mean()) ** 2))
+    # A cell reached by fewer than three probe rates does not identify its rate
+    # dependence: it takes a_k of the nearest cell with at least three (deviation 1).
+    counts = np.isfinite(psi).sum(axis=0)
+    good = np.flatnonzero(counts >= 3)
+    for k in np.flatnonzero(counts < 3):
+        a[k] = a[good[np.argmin(np.abs(good - k))]]
+    a = np.maximum(a, 1e-6 * float(a.max()))  # a_k = 0 would give an infinite current
     return {"p": float(alpha + 1), "a": a, "b": b, "r2": 1 - sse / total}
 
 

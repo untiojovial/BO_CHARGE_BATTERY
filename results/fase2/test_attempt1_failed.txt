@@ -1,0 +1,113 @@
+fase2/dfn.py: OK
+fase2/structure.py: OK
+fase2/closed_loop.py: OK
+fase2/report.py: OK
+fase2/run_test.sh: OK
+fase2/PROTOCOLO_FASE2.md: OK
+geocharge/__init__.py: OK
+geocharge/waterfill.py: OK
+geocharge/model.py: OK
+geocharge/design.py: OK
+T=10.0 isothermal x2.0 tau=58.7min  cccv 67.464  wf_cv 66.337  dec_cv 66.051  best4_cv 66.044  (1156s)
+T=10.0 isothermal x1.15 tau=33.7min  cccv 93.104  wf_cv 92.051  dec_cv 91.695  best4_cv 91.787  (1159s)
+T=10.0 isothermal x1.6 tau=46.9min  cccv 73.974  wf_cv 72.535  dec_cv 72.422  best4_cv 72.412  (1159s)
+T=10.0 isothermal x1.3 tau=38.1min  cccv 82.996  wf_cv 81.772  dec_cv 81.583  best4_cv 81.628  (1162s)
+  shape_wf = a ** (-1.0 / p)
+  shape_wf = a ** (-1.0 / p)
+  shape_wf = a ** (-1.0 / p)
+  shape_wf = a ** (-1.0 / p)
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "/home/user/BO_CHARGE_BATTERY/fase2/structure.py", line 67, in condition
+    out["wf_cv"] = _strip(dfn.match_time(run_wf, tau, 0.1, cell.max_rate))
+                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/BO_CHARGE_BATTERY/fase2/dfn.py", line 168, in match_time
+    slow, fast = run_at(lo), run_at(hi)
+                 ~~~~~~^^^^
+  File "/home/user/BO_CHARGE_BATTERY/fase2/structure.py", line 61, in run_wf
+    tr = cell.run(x * shape_wf)
+  File "/home/user/BO_CHARGE_BATTERY/fase2/dfn.py", line 88, in run
+    tr = self._solve(steps)
+  File "/home/user/BO_CHARGE_BATTERY/fase2/dfn.py", line 60, in _solve
+    sol = sim.solve(initial_soc=Q0)
+  File "/usr/local/lib/python3.13/site-packages/pybamm/simulation/simulation.py", line 1147, in solve
+    self.build_for_experiment(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        initial_soc=initial_soc,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        solve_kwargs=kwargs,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/simulation/simulation.py", line 1044, in build_for_experiment
+    self._set_up_and_parameterise_experiment(solve_kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/simulation/simulation.py", line 824, in _set_up_and_parameterise_experiment
+    new_model = step.process_model(
+        model,
+        parameter_values,
+        delayed_variable_processing=True,
+    )
+  File "/usr/local/lib/python3.13/site-packages/pybamm/experiment/step/base_step.py", line 466, in process_model
+    processed_model = new_parameter_values.process_model(
+        new_model,
+        inplace=inplace,
+        delayed_variable_processing=delayed_variable_processing,
+    )
+  File "/usr/local/lib/python3.13/site-packages/pybamm/parameters/parameter_values.py", line 916, in process_model
+    model = parameter_values._processor.process_model(
+        unprocessed_model,
+        inplace=inplace,
+        delayed_variable_processing=delayed_variable_processing,
+    )
+  File "/usr/local/lib/python3.13/site-packages/pybamm/parameters/parameter_substitutor.py", line 468, in process_model
+    new_rhs[new_variable] = self.process_symbol(equation)
+                            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/parameters/parameter_substitutor.py", line 91, in process_symbol
+    return pybamm.tree_map(
+           ~~~~~~~~~~~~~~~^
+        self._substitute, symbol, cache=self._cache, is_leaf=self._is_leaf
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/expression_tree/tree_util.py", line 313, in tree_map
+    _fold(tree, cache, postprocess, is_leaf=is_leaf)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/expression_tree/tree_util.py", line 332, in _fold
+    cache[node] = postprocess(node, (), ())
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/expression_tree/tree_util.py", line 311, in postprocess
+    return fn(node, new_leaves)
+  File "/usr/local/lib/python3.13/site-packages/pybamm/parameters/parameter_substitutor.py", line 126, in _substitute
+    return self._process_callable_function_parameter(symbol, new_leaves)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pybamm/parameters/parameter_substitutor.py", line 231, in _process_callable_function_parameter
+    raise ValueError(
+        f"Parameter '{symbol.name}' (possibly a function) not found"
+    )
+ValueError: Parameter 'Current function [A]' (possibly a function) not found
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/BO_CHARGE_BATTERY/fase2/structure.py", line 122, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/BO_CHARGE_BATTERY/fase2/structure.py", line 116, in main
+    results = pool.map(condition, jobs, chunksize=1)
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 774, in get
+    raise self._value
+ValueError: Parameter 'Current function [A]' (possibly a function) not found
