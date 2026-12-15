@@ -4,3 +4,4 @@ __pycache__/
 formal/.lake/
 results/*.log
 results/fase2/*.log
+data/external/
