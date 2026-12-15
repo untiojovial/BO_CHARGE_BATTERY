@@ -309,9 +309,20 @@ def phase3():
             put(f"Var{name}Verdict", "held" if wins >= 5 else "failed")
             rel = [100 * (_dmg(r, "wf_cv") / _dmg(r, "cccv") - 1) for r in rs]
             put(f"Var{name}WFLo", np.nanmin(rel), "{:.1f}"); put(f"Var{name}WFHi", np.nanmax(rel), "{:.1f}")
+            put(f"Var{name}WFGainLo", -np.nanmax(rel), "{:.1f}"); put(f"Var{name}WFGainHi", -np.nanmin(rel), "{:.1f}")
             best = [100 * (1 - np.nanmin([_dmg(r, f) for f in fams[1:] if f in r]) / _dmg(r, "cccv"))
                     for r in rs]
             put(f"Var{name}BestLo", np.nanmin(best), "{:.1f}"); put(f"Var{name}BestHi", np.nanmax(best), "{:.1f}")
+            simple = [100 * (1 - _dmg(r, "wf_cv") / np.nanmin([_dmg(r, "dec_cv"), _dmg(r, "best4_cv")]))
+                      for r in rs]
+            put(f"Var{name}WFFirst", sum(g >= 0 for g in simple), "{:d}")
+            put(f"Var{name}WFSimpleHi", np.nanmax(simple), "{:.1f}")
+            put(f"Var{name}Damage", np.median([_dmg(r, "cccv") / next(
+                o for o in json.loads(Path("results/fase3/pk_test.json").read_text()) + (fine or [])
+                if o["temp_c"] == r["temp_c"] and abs(o["stretch"] - r["stretch"]) < 1e-9)["cccv"]["damage"]
+                for r in rs if any(o["temp_c"] == r["temp_c"] and abs(o["stretch"] - r["stretch"]) < 1e-9
+                                   for o in json.loads(Path("results/fase3/pk_test.json").read_text()) + (fine or []))]),
+                "{:.2f}")
             r2 = [r["fit"]["r2"] for r in rs]
             put(f"Var{name}RtwoLo", min(r2), "{:.2f}")
             put(f"Var{name}P", np.median([r["fit"]["p"] for r in rs]), "{:.1f}")
@@ -394,7 +405,8 @@ PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "S
            "FineEvals", "FineGainHi", "FineGainLo", "FineN", "FineOK", "FineRuns", "FineVerdict", "FineWFHi",
            "FineWFLo", "MatAll", "MatGainHi", "MatGainLo", "MatWins", "MatN", "MatIncomplete", "MatOverLow", "MatOverHigh", "MatStretchLow", "MatStretchHigh"] + [
            f"Var{v}{k}" for v in ("Slow", "Steep") for k in ("BestHi", "BestLo", "N", "Verdict", "WFHi",
-                                                             "WFLo", "Wins", "RtwoLo", "P", "Complete", "All")]
+                                                             "WFLo", "Wins", "RtwoLo", "P", "Complete", "All",
+                                                             "WFFirst", "WFSimpleHi", "Damage", "WFGainLo", "WFGainHi")]
 
 
 def main():

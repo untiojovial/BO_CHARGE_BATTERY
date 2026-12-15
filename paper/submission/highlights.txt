@@ -2,4 +2,4 @@
 - Closed-form optimum and thermodynamic-length damage bound, machine-checked in Lean
 - Preregistered DFN tests: learning a(q) beat three BO baselines in 16 of 16 runs each
 - Fitted to 185 commercial cells, the closed-form optimum is close to the best protocol
-- At equal charging time, shape matters far less than time and temperature
+- Shape matters less than time and temperature unless plating is steep in overpotential
