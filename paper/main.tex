@@ -1,0 +1,128 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\input{generated/macros.tex}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\Lam}{\Lambda}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\journal{Applied Energy}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Fast charging as water-filling: closed-form optimal current profiles, a certified time--damage bound, and Bayesian learning of the damage density}
+
+\author{Eduardo P\'erez Gonz\'alez}
+\address{Independent researcher}
+
+\begin{abstract}
+Fast-charging protocols are usually optimized as black boxes over a few current steps. We show that, when the degradation rate is $a(q)\,|I|^p$ with state of charge $q$, current $I$ and $p>1$, rewriting the protocol as time per unit charge $s(q)=1/I(q)$ turns minimum-damage charging in a fixed time into a separable convex program. Its solution is a water-filling profile: the current is the smaller of the physical limit and an iso-damage current proportional to $a(q)^{-1/p}$, and no protocol of duration $\tau$ can do better than $\Lambda^p/\tau^{p-1}$ with $\Lambda=\int a^{1/p}\,dq$, a thermodynamic length. Both results are machine-checked in Lean~4 with Mathlib. Because the damage of any protocol is a linear functional of $a$, a Gaussian-process prior on the one-dimensional function $a(q)$ remains conjugate for protocols of any shape, which turns Bayesian optimization over protocols into learning a curve. On a synthetic benchmark with \SynBudget{} damage measurements, this reduces the median regret from \SynMsboLo--\SynMsboHi\,\% (Bayesian optimization over four-step protocols) to \SynGeoLo--\SynGeoHi\,\%. In a Doyle--Fuller--Newman model with lithium plating and SEI growth, the additivity assumption holds within \PilotAddErr\,\% and the iso-damage structure, combined with a constant-voltage boundary phase, \StructHeadline. Matched in time, protocol shape changes the damage of one charge by only a few per cent in this model, whereas charging time and temperature change it several-fold; we argue that this frontier, not the shape, is where experimental budgets should go.
+\end{abstract}
+
+\begin{keyword}
+lithium-ion battery \sep fast charging \sep optimal control \sep Bayesian optimization \sep lithium plating \sep formal verification
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+
+Fast charging accelerates degradation, mainly through lithium plating on the graphite negative electrode and growth of the solid--electrolyte interphase (SEI) \citep{okane2022lithium}. Choosing the current profile that charges a cell in a given time with the least damage is therefore a central design problem. Two broad approaches exist. Model-based optimal control computes protocols from electrochemical or equivalent-circuit models, usually by numerical optimization in time \citep{perez2017optimal,nnorom2026aging}; closed forms are known only for simple circuit models with energy-loss objectives \citep{abdollahi2016optimal}. Data-driven approaches treat the protocol as a black box: \citet{attia2020closed} combined early life prediction \citep{severson2019data} with Bayesian optimization (BO) over four-step constant-current protocols, and \citet{jiang2022fast} used BO with a physics-based simulator. Both search a space of protocol parameters, whose dimension limits how finely the current can vary with the state of charge.
+
+This paper connects the two approaches through one change of variable. We describe a protocol by the time per unit charge $s(q)=dt/dq$ instead of the current as a function of time. For a degradation rate $a(q)|I|^p$, the damage of a charge is then $\int a(q)s(q)^{1-p}\,dq$ and its duration $\int s\,dq$, so minimum-damage charging in a fixed time becomes a separable convex program with an explicit solution. The contributions are:
+\begin{enumerate}
+\item a closed-form optimal profile (water-filling) and a lower bound on the damage of any protocol of given duration, related to thermodynamic length \citep{salamon1983thermodynamic,sivak2012thermodynamic}, both formally verified in Lean~4 \citep{moura2021lean4,mathlib2020} (\cref{sec:theory});
+\item a Bayesian learning scheme in which every charging experiment is a linear measurement of the damage density $a(q)$, with an exact Bayes protocol, a knowledge-gradient acquisition that is non-negative by concavity, and a posterior certificate of regret (\cref{sec:learning});
+\item an extension to the voltage limit as a state constraint, which yields constant-voltage boundary phases (\cref{sec:voltage});
+\item evidence from a synthetic benchmark and from a Doyle--Fuller--Newman (DFN) model with plating and SEI \citep{doyle1993modeling,sulzer2021pybamm,okane2022lithium}, including results that limit the practical value of optimizing the protocol shape (\cref{sec:experiments}).
+\end{enumerate}
+All code, results and proofs are public.
+
+\section{Optimal charging in the state-of-charge domain}\label{sec:theory}
+
+\subsection{Problem}
+A charge goes from normalized state of charge $q=0$ to $q=1$ in time $\tau$. The window is divided into cells $k=1,\dots,n$ of width $h_k>0$; a protocol assigns to each cell a time per unit charge $s_k>0$ (the reciprocal of the C-rate $I_k$). With damage rate $a_k I^p$ per unit time ($a_k>0$, $p>1$), the damage per unit charge is $a_k I_k^{p-1}=a_k s_k^{1-p}$, so
+\begin{equation}
+D(s)=\sum_k h_k a_k s_k^{1-p},\qquad T(s)=\sum_k h_k s_k,\qquad s_k\ge m_k=1/u_k,
+\label{eq:problem}
+\end{equation}
+where $u_k$ is a current limit (plating, voltage or thermal). We seek $\min_s D(s)$ subject to $T(s)=\tau$ and $s\ge m$. In time, $\min\int a(q)\dot q^p\,dt$ is not convex in $I(\cdot)$ because $a$ depends on the state; in the SOC domain, $s\mapsto s^{1-p}$ is strictly convex, $T$ is linear and the constraints are boxes. The continuous version replaces sums by integrals.
+
+\subsection{Lower bound and closed form}
+
+\begin{proposition}[Thermodynamic-length bound]\label{prop:holder}
+Let $\Lam=\sum_k h_k a_k^{1/p}$. Every protocol with $T(s)=\tau$ satisfies $D(s)\ge \Lam^p/\tau^{p-1}$, with equality if and only if $s_k\propto a_k^{1/p}$, that is, if the damage rate $a_k I_k^p$ is constant during the charge.
+\end{proposition}
+\begin{proof}
+With $c_k=h_k a_k^{1/p}$ and $x_k=h_k s_k$, $D=\sum_k c_k^p x_k^{1-p}$ and $\tau=\sum_k x_k$. Hölder's inequality with weights $x_k$ applied to $c_k/x_k$ \citep{hardy1952inequalities} gives $\sum_k c_k\le(\sum_k x_k)^{1-1/p}(\sum_k x_k (c_k/x_k)^p)^{1/p}$, i.e.\ $\Lam^p\le \tau^{p-1}D$. Equality holds iff $c_k/x_k$ is constant.
+\end{proof}
+For $p=2$, $\Lam=\int\sqrt{a}\,dq$ is the length of the Riemannian metric $a(q)\,dq^2$ and the optimal unconstrained protocol is its constant-speed geodesic, exactly as for minimally dissipative protocols in finite-time thermodynamics \citep{salamon1983thermodynamic,sivak2012thermodynamic}; with $a=R$ (resistance) it is the minimum Joule-loss charge, $I\propto R^{-1/2}$, which reduces to constant current for constant $R$ \citep{abdollahi2016optimal}.
+
+\begin{proposition}[Water-filling]\label{prop:waterfill}
+If $\sum_k h_k m_k\le\tau$, the unique minimizer is
+\begin{equation}
+s_k^\star=\max\{m_k,\,c\,a_k^{1/p}\},\qquad\text{i.e.}\qquad I_k^\star=\min\{u_k,\;a_k^{-1/p}/c\},
+\label{eq:waterfill}
+\end{equation}
+where the level $c>0$ is the unique solution of $\sum_k h_k\max\{m_k,c\,a_k^{1/p}\}=\tau$.
+\end{proposition}
+\begin{proof}
+Let $\varphi(s)=s^{1-p}$, convex with $\varphi'(s)=-(p-1)s^{-p}$, and $\lambda=(p-1)c^{-p}$. On free cells ($s_k^\star=c\,a_k^{1/p}>m_k$), $a_k\varphi'(s^\star_k)=-\lambda$. On clamped cells ($s_k^\star=m_k\ge c\,a_k^{1/p}$), $a_k\varphi'(m_k)\ge-\lambda$ and every feasible $t$ has $t_k-s_k^\star\ge0$. Summing the tangent inequalities $a_k\varphi(t_k)\ge a_k\varphi(s_k^\star)+a_k\varphi'(s_k^\star)(t_k-s_k^\star)$ with weights $h_k$ gives $D(t)-D(s^\star)\ge-\lambda\sum_k h_k(t_k-s_k^\star)=0$. Uniqueness follows from strict convexity, and $c$ exists and is unique because $c\mapsto\sum_k h_k\max\{m_k,c\,a_k^{1/p}\}$ is continuous, non-decreasing, strictly increasing once a cell is free, and unbounded.
+\end{proof}
+The structure ``maximum admissible current, then a decaying iso-damage current'' that empirical protocols display is thus a consequence rather than an assumption. The proof only uses convexity of each cell cost and equal slopes on free cells, so it holds for any separable convex cost $\sum_k h_k\psi_k(s_k)$, e.g.\ several mechanisms with different exponents or plating thresholds $(I-\theta)_+^2$; the condition becomes $-\psi_k'(s_k)=\lambda$ on free cells and $\le\lambda$ on clamped ones.
+
+\begin{proposition}[Time--damage frontier]\label{prop:front}
+$D^\star(\tau)$ is convex and decreasing with $dD^\star/d\tau=-\lambda(\tau)=-(p-1)c(\tau)^{-p}$; while no limit is active, $D^\star(\tau)=\Lam^p/\tau^{p-1}$.
+\end{proposition}
+Convexity follows from convexity of $D$ and linearity of the constraint, the derivative from the envelope theorem. The multiplier $\lambda$ is the price of time: the damage saved by allowing one more unit of charging time. Since $T(c)$ is piecewise linear in $c$ with breakpoints $m_k/a_k^{1/p}$, the level is found exactly in $O(n\log n)$ time, as in classical water-filling \citep{boyd2004convex,cover2006elements}.
+
+\subsection{Formal verification}
+Propositions~\ref{prop:holder} and \ref{prop:waterfill} (the inequality, the attainment of the bound and the optimality of \eqref{eq:waterfill} among all feasible protocols with the same duration) are proved in Lean~4.19 with Mathlib (\texttt{formal/GeoCharge.lean}). The proof of \cref{prop:waterfill} is factored into an abstract lemma (tangent inequalities plus slope conditions imply optimality, for any separable cost) and a power-law instance that derives the tangent inequality of $s^{1-p}$ from weighted AM--GM. The development contains no \texttt{sorry} and depends only on the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+\section{Learning the damage density}\label{sec:learning}
+
+An experiment charges cells with protocol $s$ and measures the damage per charge. Under \eqref{eq:problem}, the measurement is linear in the unknown function:
+\begin{equation}
+y=\beta+w(s)^\top a+\varepsilon,\qquad w_k(s)=h_k s_k^{1-p},
+\label{eq:linear}
+\end{equation}
+where $\beta$ collects any rate-independent damage (identical for complete charges over the same window). If the current varies within a cell (e.g.\ in a constant-voltage phase), $w_k$ is replaced by the measured $F_k(p)=\int_{q(t)\in\text{cell }k}|I(t)|^p\,dt$, which reduces to $h_kI_k^{p-1}$ for constant current. A Gaussian-process prior on $a(q)$ \citep{rasmussen2006gaussian} is therefore conjugate for protocols of any shape and number of steps; each experiment informs the whole curve $a(q)$ rather than a point in a protocol space. We use a squared-exponential kernel whose amplitude grows as $e^{\gamma q}$ (damage densities rise by orders of magnitude towards high SOC), multiplicative noise, evidence-based hyperparameters and Bayesian model averaging over a grid of exponents $p$.
+
+\paragraph{Bayes protocol} Since $D$ is linear in $a$, $\mathbb E[D(s)]=D(s;\mathbb E a)$ for each $p$; the protocol minimizing posterior expected damage is again a water-filling profile, of a mixture of power laws when $p$ is uncertain (solved by nested bisection on $\lambda$).
+
+\begin{proposition}[Concavity]\label{prop:concave}
+$V(a)=\min_s D(s;a)$ is concave and positively homogeneous in $a$.
+\end{proposition}
+It is a minimum of linear functions. Two consequences follow. (i) The knowledge gradient \citep{frazier2009knowledge} of an experiment, $V(\mu)-\mathbb E\,V(\mu+\tilde\sigma z)$ with $z\sim N(0,1)$, is non-negative by Jensen's inequality and is computed by Gauss--Hermite quadrature with one water-filling per node. (ii) For a chosen protocol $\hat s$, $D(\hat s;a)$ is Gaussian a posteriori and $V(a)$ can be sampled by one water-filling per posterior draw, which gives a posterior probability that the regret is below $\epsilon$ and a credible lower bound on the attainable damage. Thompson sampling \citep{russo2018tutorial} proposes the water-filling profile of a posterior draw.
+
+\section{The voltage limit as a state constraint}\label{sec:voltage}
+
+If the terminal voltage depends only on $(q,I)$ and increases with $I$, $V\le V_{\max}$ is a current limit $u(q)$ and \cref{prop:waterfill} applies exactly. In a real cell $V=g(q,x,I)$ depends on internal states $x$ (diffusion, double layers) with $\dot x=f(x,I)$, and $V\le V_{\max}$ is a mixed state--control constraint. Under regularity ($\partial g/\partial I>0$), Pontryagin's principle splits optimal trajectories into boundary arcs, on which $g=V_{\max}$ fixes the current (a constant-voltage phase), and interior arcs \citep{hartl1995survey}. Because the damage rate does not depend on $x$, ignoring the costates of $x$ (which only anticipate the boundary) recovers the iso-damage condition on interior arcs. We call \emph{WF--CV} the resulting myopic projection: plan $I_k=x\,a_k^{-1/p}$ and hold $V_{\max}$ whenever it is reached until the end of the SOC cell, so that the applied current is approximately $\min\{I_{\rm plan}(q),I_{\rm CV}(t)\}$. The scale $x$ is matched to the time budget by bisection on time-only charges, which cost one charge each rather than a lifetime test.
+
+\section{Experiments}\label{sec:experiments}
+\input{sections/experiments.tex}
+
+\section{Discussion}\label{sec:discussion}
+\input{sections/discussion.tex}
+
+\section{Conclusion}
+\input{sections/conclusion.tex}
+
+\section*{Data and code availability}
+Code, results, the frozen protocol of the phase-2 test and the Lean proofs are available at \url{https://github.com/untiojovial/BO_CHARGE_BATTERY}.
+
+\section*{Declaration of generative AI use}
+\input{sections/ai_statement.tex}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

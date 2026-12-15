@@ -1,0 +1,4 @@
+T=25.0 isothermal x1.6 tau=30.6min  cccv 39.191  wf_cv 38.437  dec_cv 38.382  best4_cv 38.383  (1454s)
+T=25.0 isothermal x1.3 tau=24.9min  cccv 44.091  wf_cv 43.591  dec_cv 43.262  best4_cv 43.299  (1456s)
+T=25.0 isothermal x1.15 tau=22.0min  cccv 49.801  wf_cv 49.519  dec_cv 48.934  best4_cv 49.019  (1458s)
+T=25.0 isothermal x2.0 tau=38.3min  cccv 35.917  wf_cv 35.386  dec_cv 35.328  best4_cv 35.301  (1460s)

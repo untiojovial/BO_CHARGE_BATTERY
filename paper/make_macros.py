@@ -1,0 +1,183 @@
+"""Every number quoted in the paper, computed from the result files.
+
+Writes paper/generated/macros.tex (\\newcommand per number) and
+paper/generated/numbers.json (the same values, for check_numbers.py).
+Run from the repository root: python paper/make_macros.py
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import wilcoxon
+
+OUT = Path("paper/generated")
+NUM: dict[str, str] = {}
+
+
+def put(name: str, value, fmt: str = "{:.1f}"):
+    NUM[name] = fmt.format(value) if not isinstance(value, str) else value
+
+
+def synthetic():
+    d = json.loads(Path("results/synthetic.json").read_text())
+    recs = d["records"]
+    put("SynBudget", d["budget"], "{:d}")
+    put("SynNoise", 100 * d["noise"], "{:.0f}")
+    put("SynTasks", len([r for r in recs if r["regime"] == "tight" and r["world"] == "spec"]), "{:d}")
+    geo, msbo, oracle, wins, pvals = [], [], [], [], []
+    rows = []
+    for regime in ("tight", "slack"):
+        for world in ("spec", "misspec"):
+            rs = [r for r in recs if r["regime"] == regime and r["world"] == world]
+            g = np.array([r["geo-kg"] for r in rs])
+            b = np.array([r["ms-bo"] for r in rs])
+            geo.append(100 * np.median(g))
+            msbo.append(100 * np.median(b))
+            oracle.append(100 * np.median([r["oracle-4step"] for r in rs]))
+            wins.append(100 * np.mean(g < b))
+            pvals.append(wilcoxon(g, b).pvalue)
+            rows.append((regime, world, rs))
+    put("SynGeoLo", min(geo)); put("SynGeoHi", max(geo))
+    put("SynMsboLo", min(msbo)); put("SynMsboHi", max(msbo))
+    put("SynOracleLo", min(oracle)); put("SynOracleHi", max(oracle))
+    put("SynWinLo", min(wins), "{:.0f}"); put("SynWinHi", max(wins), "{:.0f}")
+    put("SynPmax", max(pvals), "{:.0e}")
+    # Table rows: median (mean) per method.
+    keys = ["geo-kg", "geo-ts", "ms-bo", "ms-rand", "uniform-slack", "oracle-4step"]
+    lines = []
+    for regime, world, rs in rows:
+        cells = []
+        for k in keys:
+            v = 100 * np.array([r[k] for r in rs])
+            cells.append(f"{np.median(v):.2f}")
+        g = np.array([r["geo-kg"] for r in rs]); b = np.array([r["ms-bo"] for r in rs])
+        label = {"tight": "Tight", "slack": "Slack"}[regime] + " & " + \
+            {"spec": "correct", "misspec": "misspecified"}[world]
+        lines.append(label + " & " + " & ".join(cells) +
+                     f" & {100 * np.mean(g < b):.0f}\\,\\% \\\\")
+    (OUT / "table_synthetic.tex").write_text("\n".join(lines) + "\n")
+
+
+def pilot():
+    runs = json.loads(Path("results/pybamm_pilot.json").read_text())
+    errs = [abs(c["pred"] - c["sim"]) / c["sim"] for r in runs for c in r["additivity"]]
+    put("PilotAddErr", 100 * np.median(errs))
+    put("PilotAddMax", 100 * max(errs))
+    put("PilotAddN", len(errs), "{:d}")
+    ps = [r["p"] for r in runs]
+    put("PilotPLo", min(ps), "{:.1f}"); put("PilotPHi", max(ps), "{:.1f}")
+    put("PilotRtwoMin", min(r["fit_r2"] for r in runs), "{:.3f}")
+    gains, cases, wins, dec_better = [], 0, 0, 0
+    tight_loss = []
+    for r in runs:
+        for b in r["budgets"]:
+            wf, cv, dec = b["waterfill"], b["cccv"], b["decreasing"]
+            if b["stretch"] == 1.1:
+                if wf.get("complete") and cv.get("complete"):
+                    tight_loss.append(100 * (wf["damage"] / cv["damage"] - 1))
+                continue
+            if wf.get("complete") and cv.get("complete"):
+                cases += 1
+                g = 100 * (1 - wf["damage"] / cv["damage"])
+                gains.append(g)
+                wins += g > 0
+                if dec.get("complete") and dec["damage"] < wf["damage"]:
+                    dec_better += 1
+    put("PilotCases", cases, "{:d}"); put("PilotWins", wins, "{:d}")
+    put("PilotGainLo", min(g for g in gains if g > 0)); put("PilotGainHi", max(gains))
+    put("PilotDecBetter", dec_better, "{:d}")
+    put("PilotTightLossLo", min(tight_loss)); put("PilotTightLossHi", max(tight_loss))
+
+
+def structure():
+    path = Path("results/fase2/structure_test.json")
+    if not path.exists():
+        put("StructHeadline", "[pending]")
+        return
+    rows = json.loads(path.read_text())
+    rel = {}
+    for r in rows:
+        for fam in ("wf_cv", "dec_cv", "best4_cv"):
+            if r[fam].get("complete") and r["cccv"].get("complete"):
+                rel[(r["temp_c"], r["stretch"], fam)] = 100 * (r[fam]["damage"] / r["cccv"]["damage"] - 1)
+    h1 = [rel[(r["temp_c"], r["stretch"], "wf_cv")] for r in rows
+          if r["stretch"] in (1.3, 1.6, 2.0) and (r["temp_c"], r["stretch"], "wf_cv") in rel]
+    h2 = [rel[(r["temp_c"], r["stretch"], "wf_cv")] for r in rows
+          if r["stretch"] == 1.15 and (r["temp_c"], r["stretch"], "wf_cv") in rel]
+    put("StructHOneWins", sum(v < 0 for v in h1), "{:d}")
+    put("StructHOneN", len(h1), "{:d}")
+    put("StructHOneBest", -min(h1)); put("StructHOneWorst", -max(h1))
+    put("StructHTwoWorst", max(h2) if h2 else float("nan"), "{:+.1f}")
+    put("StructHTwoBest", min(h2) if h2 else float("nan"), "{:+.1f}")
+    adds = [abs(c["pred"] - c["sim"]) / c["sim"] for r in rows for c in r["additivity_wf_cv"]]
+    put("StructAddErr", 100 * np.median(adds))
+    put("StructAddMax", 100 * max(adds))
+    best4 = [rel[(r["temp_c"], r["stretch"], "best4_cv")] - rel[(r["temp_c"], r["stretch"], "wf_cv")]
+             for r in rows if (r["temp_c"], r["stretch"], "best4_cv") in rel
+             and (r["temp_c"], r["stretch"], "wf_cv") in rel]
+    dec = [rel[(r["temp_c"], r["stretch"], "dec_cv")] - rel[(r["temp_c"], r["stretch"], "wf_cv")]
+           for r in rows if (r["temp_c"], r["stretch"], "dec_cv") in rel
+           and (r["temp_c"], r["stretch"], "wf_cv") in rel]
+    put("StructBestFourBetter", sum(v < 0 for v in best4), "{:d}")
+    put("StructDecBetter", sum(v < 0 for v in dec), "{:d}")
+    put("StructN", len(rows), "{:d}")
+    put("StructBestFourRuns", int(np.median([r["best4_cv"]["runs"] for r in rows])), "{:d}")
+    hold = sum(v < 0 for v in h1) >= 5 and all(v <= 0 for v in h2)
+    put("StructHeadline", "reduced the damage of a time-matched CC-CV charge in "
+        f"{sum(v < 0 for v in h1)} of {len(h1)} preregistered comparisons"
+        if hold else
+        f"did not meet the preregistered criterion against time-matched CC-CV "
+        f"({sum(v < 0 for v in h1)} of {len(h1)} comparisons)")
+    lines = []
+    for r in sorted(rows, key=lambda r: (r["temp_c"], r["stretch"])):
+        def cell(f):
+            e = r[f]
+            return f"{e['damage']:.2f}" if e.get("complete") else "--"
+        lines.append(f"{r['temp_c']:.0f} & {r['stretch']:.2f} & {r['tau_min']:.1f} & {cell('cccv')} & "
+                     f"\\textbf{{{cell('wf_cv')}}} & {cell('dec_cv')} & {cell('best4_cv')} \\\\")
+    (OUT / "table_structure.tex").write_text("\n".join(lines) + "\n")
+
+
+def loop():
+    path = Path("results/fase2/loop_test.json")
+    if not path.exists():
+        return
+    rows = json.loads(path.read_text())
+    keys = sorted({(r["temp_c"], r["stretch"], r["seed"]) for r in rows})
+    diffs, rel = [], []
+    for k in keys:
+        g = {r["method"]: r for r in rows if (r["temp_c"], r["stretch"], r["seed"]) == k}
+        diffs.append(g["ms-bo"]["rec_damage"] - g["geo-ts"]["rec_damage"])
+        rel.append(100 * (g["ms-bo"]["rec_damage"] / g["geo-ts"]["rec_damage"] - 1))
+    diffs = np.array(diffs)
+    p = wilcoxon(diffs, alternative="greater").pvalue
+    put("LoopN", len(keys), "{:d}")
+    put("LoopWins", int(np.sum(diffs > 0)), "{:d}")
+    put("LoopMedRel", float(np.median(rel)))
+    put("LoopP", p, "{:.1e}" if p < 0.01 else "{:.2f}")
+    put("LoopVerdict", "confirmed" if p < 0.05 else "not confirmed")
+    rand = []
+    for k in keys:
+        g = {r["method"]: r for r in rows if (r["temp_c"], r["stretch"], r["seed"]) == k}
+        rand.append(100 * (g["ms-rand"]["rec_damage"] / g["geo-ts"]["rec_damage"] - 1))
+    put("LoopRandMedRel", float(np.median(rand)))
+    put("LoopTimeCharges", int(np.median([r["time_charges"] for r in rows])), "{:d}")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    synthetic()
+    pilot()
+    structure()
+    loop()
+    tex = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(NUM.items()))
+    (OUT / "macros.tex").write_text(tex + "\n")
+    (OUT / "numbers.json").write_text(json.dumps(NUM, indent=1))
+    print(json.dumps(NUM, indent=1))
+
+
+if __name__ == "__main__":
+    main()

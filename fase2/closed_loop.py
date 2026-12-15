@@ -45,9 +45,9 @@ WINDOWS = np.minimum((np.arange(dfn.N_CELLS) * 4) // dfn.N_CELLS, 3)
 class Lab:
     """A DFN cell, a time budget and a noisy damage measurement."""
 
-    def __init__(self, temp_c, thermal, stretch, noise, seed):
-        self.cell = dfn.Cell(temp_c, thermal)
-        self.tau = stretch * self.cell.cccv(dfn.MAX_RATE)["time_h"]
+    def __init__(self, temp_c, thermal, stretch, noise, seed, max_rate=dfn.MAX_RATE):
+        self.cell = dfn.Cell(temp_c, thermal, max_rate)
+        self.tau = stretch * self.cell.cccv(self.cell.max_rate)["time_h"]
         self.noise = noise
         self.rng = np.random.default_rng(10_000 + seed)
         self.time_charges = 0
@@ -56,7 +56,7 @@ class Lab:
     def execute(self, shape):
         """Match the scale of ``shape`` to tau; returns the matched result with features."""
         shape = np.asarray(shape, float) / np.mean(shape)
-        m = dfn.match_time(lambda x: self.cell.run(x * shape), self.tau, 0.1, dfn.MAX_RATE,
+        m = dfn.match_time(lambda x: self.cell.run(x * shape), self.tau, 0.1, self.cell.max_rate,
                            iters=8, tol=0.005)
         self.time_charges += m["runs"]
         if not m["complete"]:
@@ -177,15 +177,16 @@ def run_ms(lab, n0, budget, seed, use_bo):
 
 
 def job(args):
-    temp_c, thermal, stretch, noise, seed, method, n0, budget = args
+    temp_c, thermal, stretch, noise, seed, method, n0, budget, max_rate = args
     t0 = time.time()
-    lab = Lab(temp_c, thermal, stretch, noise, seed)
+    lab = Lab(temp_c, thermal, stretch, noise, seed, max_rate)
     if method == "geo-ts":
         rec, trail, info = run_geo(lab, n0, budget, seed)
     else:
         rec, trail, info = run_ms(lab, n0, budget, seed, use_bo=(method == "ms-bo"))
     final = lab.execute(rec)
     out = {"temp_c": temp_c, "thermal": thermal, "stretch": stretch, "noise": noise,
+           "max_rate": max_rate,
            "seed": seed, "method": method, "tau_min": lab.tau * 60,
            "rec_shape": np.asarray(rec).tolist(),
            "rec_damage": None if final is None else final["damage"],
@@ -207,10 +208,11 @@ def main():
     ap.add_argument("--methods", nargs="+", default=["geo-ts", "ms-bo", "ms-rand"])
     ap.add_argument("--n0", type=int, default=4)
     ap.add_argument("--budget", type=int, default=10)
+    ap.add_argument("--max-rate", type=float, default=dfn.MAX_RATE)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    jobs = [(t, args.thermal, s, nz, sd, m, args.n0, args.budget)
+    jobs = [(t, args.thermal, s, nz, sd, m, args.n0, args.budget, args.max_rate)
             for t in args.temps for s in args.stretch for nz in args.noise
             for sd in args.seeds for m in args.methods]
     with Pool(args.workers) as pool:

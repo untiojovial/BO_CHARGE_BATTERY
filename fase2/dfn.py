@@ -40,9 +40,10 @@ def _throughput(target_ah: float) -> pybamm.step.CustomTermination:
 
 
 class Cell:
-    def __init__(self, temp_c: float, thermal: str = "isothermal"):
+    def __init__(self, temp_c: float, thermal: str = "isothermal", max_rate: float = MAX_RATE):
         self.temp_c = float(temp_c)
         self.thermal = thermal
+        self.max_rate = float(max_rate)
         self.pv = pybamm.ParameterValues("OKane2022")
         kelvin = 273.15 + temp_c
         self.pv.update({"Ambient temperature [K]": kelvin, "Initial temperature [K]": kelvin})
@@ -74,7 +75,7 @@ class Cell:
 
     def run(self, rates, clamp: bool = True) -> dict:
         """Charge Q0 -> Q1 with one C-rate per SOC cell; see the module docstring."""
-        rates = np.minimum(np.asarray(rates, float), MAX_RATE)
+        rates = np.minimum(np.asarray(rates, float), self.max_rate)
         steps = []
         for k, rate in enumerate(rates):
             target = (EDGES[k + 1] - Q0) * self.capacity
@@ -88,13 +89,14 @@ class Cell:
         tr["complete"] = bool(tr["q"][-1] >= Q1 - 1e-5) and float(tr["v"].max()) <= V_MAX + 1e-6
         tr["damage"] = float(tr["loss"][-1])
         tr["time_h"] = float(tr["t_h"][-1])
+        tr["t_max"] = float(np.max(tr["temp"]))
         tr["planned"] = rates
         return tr
 
     def cccv(self, rate: float) -> dict:
         """CC at ``rate`` until V_MAX, then CV until the throughput reaches Q1."""
         target = (Q1 - Q0) * self.capacity
-        steps = [pybamm.step.current(-min(rate, MAX_RATE) * self.capacity, duration=24 * 3600,
+        steps = [pybamm.step.current(-min(rate, self.max_rate) * self.capacity, duration=24 * 3600,
                                      termination=[f"{V_MAX} V", _throughput(target)]),
                  pybamm.step.voltage(V_MAX, duration=24 * 3600,
                                      termination=[_throughput(target), "C/200"])]
@@ -102,6 +104,7 @@ class Cell:
         tr["complete"] = bool(tr["q"][-1] >= Q1 - 1e-5)
         tr["damage"] = float(tr["loss"][-1])
         tr["time_h"] = float(tr["t_h"][-1])
+        tr["t_max"] = float(np.max(tr["temp"]))
         return tr
 
     def probe(self):
@@ -185,7 +188,8 @@ def match_time(run_at, tau_h: float, lo: float, hi: float, iters: int = 9, tol: 
             fast, x_fast = tr, x
     w = (slow["time_h"] - tau_h) / max(slow["time_h"] - fast["time_h"], 1e-12)
     damage = (1 - w) * slow["damage"] + w * fast["damage"]
-    return {"complete": True, "damage": float(damage), "runs": runs,
+    t_max = max(slow.get("t_max", float("nan")), fast.get("t_max", float("nan")))
+    return {"complete": True, "damage": float(damage), "runs": runs, "t_max": t_max,
             "x": float((1 - w) * x_slow + w * x_fast),
             "bracket_min": [fast["time_h"] * 60, slow["time_h"] * 60],
             "trace_fast": fast, "trace_slow": slow}

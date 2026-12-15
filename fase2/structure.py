@@ -39,19 +39,19 @@ def _strip(match: dict) -> dict:
 
 
 def condition(args):
-    temp_c, thermal, stretch, search_evals = args
+    temp_c, thermal, stretch, search_evals, max_rate = args
     t0 = time.time()
-    cell = dfn.Cell(temp_c, thermal)
+    cell = dfn.Cell(temp_c, thermal, max_rate)
     psi, reach = cell.probe()
     fit = dfn.fit_power_law(psi)
     a, b, p = fit["a"], fit["b"], fit["p"]
-    fastest = cell.cccv(dfn.MAX_RATE)
+    fastest = cell.cccv(cell.max_rate)
     tau = stretch * fastest["time_h"]
-    out = {"temp_c": temp_c, "thermal": thermal, "stretch": stretch, "tau_min": tau * 60,
+    out = {"temp_c": temp_c, "thermal": thermal, "stretch": stretch, "max_rate": max_rate, "tau_min": tau * 60,
            "fastest_min": fastest["time_h"] * 60, "fit": {"p": p, "r2": fit["r2"],
            "a": a.tolist(), "b": b.tolist()}, "reach": reach.tolist()}
 
-    out["cccv"] = _strip(dfn.match_time(lambda x: cell.cccv(x), tau, 0.2, dfn.MAX_RATE))
+    out["cccv"] = _strip(dfn.match_time(lambda x: cell.cccv(x), tau, 0.2, cell.max_rate))
 
     shape_wf = a ** (-1.0 / p)
     shape_wf = shape_wf / shape_wf.mean()
@@ -61,15 +61,15 @@ def condition(args):
         tr = cell.run(x * shape_wf)
         if tr["complete"]:
             pred = float(dfn.H @ b + a @ dfn.cell_features(tr, p))
-            checks.append({"sim": tr["damage"], "pred": pred})
+            checks.append({"sim": tr["damage"], "pred": pred, "time_min": tr["time_h"] * 60})
         return tr
 
-    out["wf_cv"] = _strip(dfn.match_time(run_wf, tau, 0.1, dfn.MAX_RATE))
+    out["wf_cv"] = _strip(dfn.match_time(run_wf, tau, 0.1, cell.max_rate))
     out["additivity_wf_cv"] = checks
 
     shape_dec = (1.5 - dfn.CENTERS) / (1.5 - dfn.CENTERS).mean()
     out["dec_cv"] = _strip(dfn.match_time(lambda x: cell.run(x * shape_dec), tau, 0.1,
-                                          dfn.MAX_RATE))
+                                          cell.max_rate))
 
     windows = np.minimum((np.arange(dfn.N_CELLS) * 4) // dfn.N_CELLS, 3)
     history = []
@@ -77,7 +77,7 @@ def condition(args):
     def objective(z):
         f = np.exp(np.concatenate([[0.0], z]))[windows]
         f = f / f.mean()
-        m = dfn.match_time(lambda x: cell.run(x * f), tau, 0.1, dfn.MAX_RATE, iters=8)
+        m = dfn.match_time(lambda x: cell.run(x * f), tau, 0.1, cell.max_rate, iters=8)
         val = m["damage"] if m["complete"] else 1e6
         history.append({"damage": val, "shape": np.exp(np.concatenate([[0.0], z])).tolist(),
                         "runs": m["runs"], "complete": m["complete"]})
@@ -106,10 +106,12 @@ def main():
     ap.add_argument("--thermal", default="isothermal")
     ap.add_argument("--stretch", type=float, nargs="+", default=[1.15, 1.3, 1.6, 2.0])
     ap.add_argument("--search-evals", type=int, default=25)
+    ap.add_argument("--max-rate", type=float, default=dfn.MAX_RATE)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    jobs = [(t, args.thermal, s, args.search_evals) for t in args.temps for s in args.stretch]
+    jobs = [(t, args.thermal, s, args.search_evals, args.max_rate)
+            for t in args.temps for s in args.stretch]
     with Pool(args.workers) as pool:
         results = pool.map(condition, jobs, chunksize=1)
     args.out.parent.mkdir(parents=True, exist_ok=True)

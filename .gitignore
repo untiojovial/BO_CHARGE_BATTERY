@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 formal/.lake/
 results/*.log
+results/fase2/*.log
