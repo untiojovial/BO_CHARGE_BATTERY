@@ -1,0 +1,5 @@
+- Minimum-damage charging in fixed time is convex in the state-of-charge domain
+- Optimal current: the smaller of the physical limit and an iso-damage current
+- Thermodynamic-length lower bound on damage, machine-checked in Lean 4
+- Each charge measures a linear functional of the damage density a(q)
+- In a DFN model, protocol shape matters far less than time and temperature

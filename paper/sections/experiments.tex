@@ -6,14 +6,14 @@ Each task draws a damage density $a(q)$ (baseline, exponential rise towards high
 \begin{table}[t]
 \centering
 \caption{Synthetic benchmark: median regret (\%) of the recommended protocol after \SynBudget{} measurements; last column: share of tasks in which geocharge-KG beats BO over four-step protocols. Starred columns use the true damage law.}\label{tab:synthetic}
-\small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrrr}
 \toprule
 Regime & Model & geo-KG & geo-TS & BO 4-step & rand.\ 4-step & limit+slack & best 4-step$^*$ & KG $<$ BO\\
 \midrule
-\input{generated/table_synthetic.tex}
+\inputtable{generated/table_synthetic.tex}
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \Cref{tab:synthetic} and \cref{fig:synthetic} show that learning $a(q)$ reduces the median regret from \SynMsboLo--\SynMsboHi\,\% to \SynGeoLo--\SynGeoHi\,\% (paired Wilcoxon $p\le\SynPmax$ in every cell), close to the best four-step protocol that knows the true law (\SynOracleLo--\SynOracleHi\,\%). The advantage survives misspecification. BO over four-step protocols is no better than the best of random four-step protocols when the time budget is tight; with 16 noisy evaluations, its surrogate in protocol space has too little data to rank shapes whose damages differ by a few per cent.
@@ -48,7 +48,7 @@ The phase-2 hypotheses, conditions and analysis were written and the code was fr
 \toprule
 T (\si{\celsius}) & $\tau/\tau_{\min}$ & $\tau$ (min) & CC-CV & WF-CV & decreasing-CV & best 4-step-CV\\
 \midrule
-\input{generated/table_structure.tex}
+\inputtable{generated/table_structure.tex}
 \bottomrule
 \end{tabular}
 \end{table}

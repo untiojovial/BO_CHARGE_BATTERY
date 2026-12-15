@@ -167,8 +167,16 @@ def loop():
     put("LoopTimeCharges", int(np.median([r["time_charges"] for r in rows])), "{:d}")
 
 
+PENDING = ["StructHOneWins", "StructHOneN", "StructHOneBest", "StructHOneWorst", "StructHTwoWorst",
+           "StructHTwoBest", "StructAddErr", "StructAddMax", "StructBestFourBetter",
+           "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
+           "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges"]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    for name in PENDING:
+        NUM[name] = "[pending]"
     synthetic()
     pilot()
     structure()
