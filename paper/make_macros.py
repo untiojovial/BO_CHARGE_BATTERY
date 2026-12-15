@@ -182,7 +182,7 @@ def loop():
     put("LoopN", len(keys), "{:d}")
     put("LoopWins", int(np.sum(diffs > 0)), "{:d}")
     put("LoopMedRel", float(np.median(rel)))
-    put("LoopP", p, "{:.1e}" if p < 0.01 else "{:.2f}")
+    put("LoopP", f"\\num{{{p:.1e}}}" if p < 0.01 else f"{p:.2f}")
     put("LoopVerdict", "confirmed" if p < 0.05 else "not confirmed")
     rand = []
     for k in keys:
@@ -190,6 +190,28 @@ def loop():
         rand.append(100 * (g["ms-rand"]["rec_damage"] / g["geo-ts"]["rec_damage"] - 1))
     put("LoopRandMedRel", float(np.median(rand)))
     put("LoopTimeCharges", int(np.median([r["time_charges"] for r in rows])), "{:d}")
+    put("LoopBOMax", float(np.max(rel)))
+    # geo-ts against the best true damage observed by any method in the same run
+    gap = []
+    for k in keys:
+        g = {r["method"]: r for r in rows if (r["temp_c"], r["stretch"], r["seed"]) == k}
+        best = min(r["best_true_observed"] for r in g.values())
+        gap.append(100 * (g["geo-ts"]["rec_damage"] / best - 1))
+    put("LoopGapObsMed", float(np.median(gap)))
+    put("LoopGapObsMax", float(np.max(gap)))
+    # geo-ts against the best of the four 2a families (which used many more DFN charges)
+    spath = Path("results/fase2/structure_test.json")
+    if spath.exists():
+        best2a = {}
+        for s in json.loads(spath.read_text()):
+            best2a[(s["temp_c"], s["stretch"])] = min(
+                s[f]["damage"] for f in ("cccv", "wf_cv", "dec_cv", "best4_cv") if s[f].get("complete"))
+        gs = []
+        for k in keys:
+            g = {r["method"]: r for r in rows if (r["temp_c"], r["stretch"], r["seed"]) == k}
+            gs.append(100 * (g["geo-ts"]["rec_damage"] / best2a[k[:2]] - 1))
+        put("LoopGapStructMed", float(np.median(gs)))
+        put("LoopGapStructMax", float(np.max(gs)))
 
 
 PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
@@ -197,7 +219,8 @@ PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "S
            "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread", "StructBestGainLo", "StructBestGainHi",
            "StructTimeEffLo", "StructTimeEffHi", "StructTempRatioLo", "StructTempRatioHi",
            "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
-           "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges"]
+           "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges", "LoopBOMax",
+           "LoopGapObsMed", "LoopGapObsMax", "LoopGapStructMed", "LoopGapStructMax"]
 
 
 def main():

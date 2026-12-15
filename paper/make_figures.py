@@ -174,9 +174,13 @@ def fig_loop():
             other = next(r for r in g if r["method"] == method)["rec_damage"]
             diffs.append(100 * (other / geo - 1))
         diffs = np.array(diffs)
+        temps = np.array([k[0] for k in keys])
         jitter = np.random.default_rng(1).uniform(-0.08, 0.08, diffs.size)
-        ax.scatter(np.full(diffs.size, 1 + off) + jitter, diffs, s=14, color=color, alpha=0.7,
-                   linewidths=0)
+        for temp, marker in zip(sorted(set(temps)), ("o", "s", "^")):
+            sel = temps == temp
+            ax.scatter(np.full(sel.sum(), 1 + off) + jitter[sel], diffs[sel], s=16, color=color,
+                       alpha=0.75, linewidths=0, marker=marker,
+                       label=f"{temp:.0f} °C" if method == "ms-bo" else None)
         ax.plot([1 + off - 0.1, 1 + off + 0.1], [np.median(diffs)] * 2, color=INK, lw=1.6)
     ax.axhline(0, color=MUTED, lw=1, ls="--")
     ax.set_xticks([0.85, 1.15])
@@ -184,6 +188,9 @@ def fig_loop():
     ax.set_xlim(0.6, 1.4)
     ax.set_ylabel("damage of recommendation\nrelative to geocharge (%)")
     ax.grid(axis="x", visible=False)
+    leg = ax.legend(fontsize=7, loc="upper left")
+    for h in leg.legend_handles:
+        h.set_color(MUTED)
     fig.savefig(OUT / "loop.pdf")
     plt.close(fig)
 

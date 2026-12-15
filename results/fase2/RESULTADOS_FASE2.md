@@ -20,6 +20,31 @@ Generado por `python -m fase2.report` a partir de `results/fase2/*.json`. Hipót
 * **H3** aditividad 10 °C isothermal: mediana 5.4 % (n = 24, cargas a ±10 % de τ) → **no se cumple**
 * **H3** aditividad 40 °C isothermal: mediana 4.2 % (n = 24, cargas a ±10 % de τ) → **se cumple**
 
+## 2b · Lazo cerrado, test (confirmatorio)
+
+| T (°C) | τ/τmín | semilla | geo-ts | ms-bo | ms-rand | mejor observado (cualquier método) |
+|---|---|---|---|---|---|---|
+| 10 | 1.3 | 0 | **81.62** | 84.20 | 83.22 | 81.41 |
+| 10 | 1.3 | 1 | **81.47** | 86.15 | 82.61 | 81.45 |
+| 10 | 1.3 | 2 | **82.09** | 82.27 | 86.50 | 81.54 |
+| 10 | 1.3 | 3 | **81.70** | 82.19 | 88.03 | 81.35 |
+| 10 | 1.6 | 0 | **72.23** | 73.84 | 75.43 | 72.19 |
+| 10 | 1.6 | 1 | **72.67** | 79.09 | 73.27 | 72.49 |
+| 10 | 1.6 | 2 | **73.05** | 76.05 | 76.51 | 72.36 |
+| 10 | 1.6 | 3 | **72.26** | 75.27 | 79.36 | 72.22 |
+| 40 | 1.3 | 0 | **24.06** | 24.59 | 24.56 | 23.97 |
+| 40 | 1.3 | 1 | **24.01** | 25.85 | 24.29 | 23.98 |
+| 40 | 1.3 | 2 | **24.23** | 24.72 | 25.68 | 23.95 |
+| 40 | 1.3 | 3 | **24.14** | 24.36 | 26.31 | 23.97 |
+| 40 | 1.6 | 0 | **21.44** | 21.94 | 21.95 | 21.42 |
+| 40 | 1.6 | 1 | **21.56** | 23.45 | 21.62 | 21.43 |
+| 40 | 1.6 | 2 | **21.73** | 22.67 | 22.72 | 21.43 |
+| 40 | 1.6 | 3 | **21.46** | 22.35 | 23.51 | 21.44 |
+
+* **H4** geo-ts < ms-bo: gana en 16 de 16; mediana de (ms-bo / geo-ts − 1) = +3.64 %; Wilcoxon unilateral p = 1.53e-05 → **se cumple**
+* Frente a ms-rand: mediana de (ms-rand / geo-ts − 1) = +4.48 %
+* Cargas solo de tiempo por ejecución (mediana): 110
+
 ## 2a · Desarrollo, 25 °C
 
 | T (°C) | térmico | τ/τmín | τ (min) | CC-CV (mAh) | WF-CV | dec-CV | mejor 4-CV | WF-CV vs CC-CV | dec-CV vs CC-CV | mejor 4-CV vs CC-CV | T máx WF-CV (°C) |

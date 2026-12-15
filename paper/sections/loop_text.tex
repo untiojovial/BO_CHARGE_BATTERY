@@ -1,0 +1,7 @@
+\Cref{fig:loop} gives the test results. H4 is \LoopVerdict: the final recommendation of geocharge damaged less than that of BO over four-window shapes in \LoopWins{} of \LoopN{} runs (median \LoopMedRel\,\% less, up to \LoopBOMax\,\%; one-sided Wilcoxon $p=\LoopP$), and \LoopRandMedRel\,\% less than the best random shape (median). After ten damage measurements, geocharge's recommendation was within \LoopGapObsMed\,\% (median; maximum \LoopGapObsMax\,\%) of the best damage that any of the three methods had observed in the same run, and within \LoopGapStructMed\,\% (median; maximum \LoopGapStructMax\,\%) of the best phase-2a family at the same condition, which needed hundreds of simulated damage evaluations. This holds at \SI{40}{\celsius} as well, where the open-loop WF-CV of phase 2a was the worst shape: with the unknown constant and the trace features, the learned model corrects the bias of the CC-based fit. The cost is the time-only charges used to match each proposal to $\tau$ (median \LoopTimeCharges{} per run for every method); a time measurement needs one charge, a damage measurement many cycles, so this trade is favourable in practice, but it is a real cost.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/loop.pdf}
+\caption{Phase 2b (test): true damage of the final recommendation of each method after ten noisy damage measurements, relative to geocharge (Thompson sampling). Each point is one run (4 seeds $\times$ 2 budgets per temperature).}\label{fig:loop}
+\end{figure}
