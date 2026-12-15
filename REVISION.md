@@ -8,32 +8,39 @@
 2. **Declaración de uso de IA** (`paper/sections/ai_statement.tex`). Es obligatoria en Elsevier. Afirma que revisaste el contenido y asumes la responsabilidad: solo es cierta después de que lo hagas.
 3. **Revista.** El formato es `elsarticle` para *Applied Energy*, donde se publicó el trabajo de BO de Jiang *et al.* (2022). Alternativas razonables: *Journal of Power Sources*, *Journal of Energy Storage* o *IEEE Transactions on Transportation Electrification*. Si el foco es la teoría y la verificación formal, también *IEEE Control Systems Letters*, que exige 6 páginas y obligaría a recortar.
 4. **Disponibilidad del código.** El artículo enlaza `github.com/untiojovial/BO_CHARGE_BATTERY`, pero el trabajo está en la rama `claude/cool-hawking-9z6ytj`. Fusiónala en `main` (o crea una versión etiquetada, idealmente con DOI de Zenodo) antes de enviar.
-5. **Bibliografía.** Comprobé en la web los datos de Attia *et al.* (2020), Jiang *et al.* (2022), Perez *et al.* (2017), O'Kane *et al.* (2022), Chen *et al.* (2020), Abdollahi *et al.* (2016) y Nnorom *et al.* (2026), y añadí DOI a los cinco primeros. De Jiang solo pude confirmar el primer autor; la lista completa sigue sin comprobar. El resto se escribió de memoria y hay que verificarlo contra el DOI.
+5. **Bibliografía.** Comprobé en la web Attia *et al.* (2020), Jiang *et al.* (2022, lista completa de autores), Perez *et al.* (2017), O'Kane *et al.* (2022), Chen *et al.* (2020), Abdollahi *et al.* (2016), Nnorom *et al.* (2026) y las referencias nuevas de la fase 3 (Park 2020, Drummond 2023, Shi 2025, Mannattil 2026, Song 2021, Zhu 2025). El resto se escribió de memoria y conviene cotejarlo con el DOI antes de enviar.
 6. **Prioridad.** La búsqueda de antecedentes fue limitada (buscador web). Hay que repetirla en Google Scholar e IEEE Xplore con: «state of charge domain» charging optimization, «charging profile» Hölder, «thermodynamic length» battery, «iso-damage» / «constant degradation rate» charging. El cambio al dominio del SOC es sencillo; puede que alguien lo haya usado sin llamarlo así.
+7. **Licencia.** El repositorio no tiene licencia, así que, legalmente, nadie puede reutilizar el código. Si quieres que se reutilice, elige una (MIT o BSD-3 son habituales en código científico). Los datos de Attia *et al.* no se redistribuyen: `fase3/attia.py` los descarga de su repositorio, fijado a un commit y comprobado con SHA-256, en `data/external/`, que está en `.gitignore`.
+8. **Preprint.** Si quieres fijar la prioridad antes de la revisión, sube el PDF a arXiv (physics.app-ph o eess.SY) al enviarlo a la revista.
+
 
 ## B. Debilidades científicas y cómo las trata el manuscrito
 
+La fase 3 se diseñó para responder a las críticas 1, 2, 3, 4, 6 y 11 de la versión anterior. Sus hipótesis y su código se congelaron antes del test.
+
 | # | Debilidad | Gravedad | Tratamiento |
 |---|---|---|---|
-| 1 | Todo lo físico es simulación (DFN, OKane2022). No hay celdas reales. | Alta | Se dice explícitamente; los resultados físicos se presentan como evidencia de modelo, no como validación. |
-| 2 | Daño de **una carga**, no vida útil: no recoge el codo de capacidad ni la retroalimentación del *plating*. | Alta | Limitación declarada; el codo es otra línea de trabajo (Idea 4 de ANALISIS_E_IDEAS.md). |
-| 3 | En OKane2022, la mayor parte del daño por carga no depende de la corriente (término b). El poco margen que deja la forma del protocolo puede ser propio de esta parametrización. | Media | Se presenta como hallazgo condicionado al modelo. Falta repetirlo con otra parametrización del *plating*. |
-| 4 | p común a todos los tramos de SOC, aunque el p por tramo varía de 2,4 a 7,0. | Media | Declarado. El resolvedor general admite p por tramo; no se ha probado en el DFN. |
-| 5 | WF-CV es una proyección miope del principio de Pontriaguin, no el óptimo con restricción de estado. | Media | Se dice en la sección 4 del artículo. |
-| 6 | La comparación sintética la diseñó el mismo autor del método, y la BO de 4 escalones es un comparador mejorable (GP isótropo, EI). | Media | Se incluyen referencias con la ley verdadera (mejor 4 escalones). Un revisor puede pedir TuRBO, BO en más dimensiones o la estructura de Attia con predicción temprana. |
-| 7 | El ajuste al tiempo usa ~110 cargas solo de tiempo por ejecución de 2b, contadas como gratis. Una carga dura 20–60 min y también daña algo. | Media | El número se reporta. Hay que argumentar que es pequeño frente a un ensayo de vida, o sustituirlo por un modelo de tiempo. |
-| 8 | Lean cubre las proposiciones 1 y 2, no la 3 ni la 4 ni nada de la BO. | Baja | Dicho con precisión en el texto. |
-| 9 | 2b tiene 16 pares. | Baja | Ganó en 16 de 16 (p = 1,5·10⁻⁵), así que la potencia no es el problema; sí lo es que solo hay dos temperaturas, una celda y un parámetro de ruido (2 %). |
-| 10 | La congelación de la fase 2 la hizo el mismo agente que desarrolló, sin custodio independiente, y hubo una desviación tras ver resultados a 10 °C. | Media | La desviación está documentada con su motivo, el log del intento fallido se conserva y la regla corregida no depende de los resultados. Lo ideal sería que otra persona repita `fase2/run_test.sh`. |
-| 11 | En 2b, geocharge solo propone formas iso-daño, que en este modelo ya están cerca de la mejor. Parte de su ventaja sobre la BO viene de esa estructura, no solo de aprender mejor. | Media | Se dice en la discusión. Un revisor puede pedir una BO con la misma familia de formas (p. ej. BO sobre los parámetros de a(q)) para separar ambos efectos. |
-| 12 | H3 (aditividad < 5 %) falló a 10 °C (5,4 %). El modelo aditivo es aproximado justo donde el *plating* importa más. | Media | Se reporta como fallo en el resumen y en el texto. Aun así, el lazo cerrado funcionó a 10 °C porque el desplazamiento constante y los rasgos de traza absorben parte del sesgo. |
-| 13 | En el exploratorio con autocalentamiento (25 °C, modelo concentrado, 3C) el modelo separable falla: R² = 0,39 y WF-CV no completa en ninguna de las 4 condiciones. La conclusión «la forma importa poco» es solo isoterma. | Alta para la aplicación práctica | Se reporta en el texto, la figura, la discusión y la conclusión. Es la extensión teórica más urgente: a(q) debe depender de un estado térmico. |
+| 1 | No se cicló ninguna celda real. | Media (antes alta) | Fase 3d: con los datos públicos de 185 celdas de Attia *et al.*, el modelo separable ordena los 9 protocolos de validación por vida observada (ρ = 0,90, p = 0,001) y su forma cerrada cae junto al mejor protocolo de Attia. Sigue siendo un análisis secundario y observacional, y el protocolo *water-filling* no se ha ciclado en celdas reales. Se dice en las limitaciones (i) y (ii). |
+| 2 | El objetivo es el daño de una carga, no la vida útil. | Media (antes alta) | Fase 3c: H10 falló. Con corrientes fijas, la CC-CV se vuelve más lenta al envejecer y la comparación deja de ser a igual tiempo. *Post hoc*, reajustando el tiempo en cada ciclo, las formas viven más que la CC-CV en 12 de 12 comparaciones (+0,5 a +1,4 %). La parametrización llega al 20 % de pérdida en 13–38 ciclos y no tiene codo. Un revisor puede insistir en esto: está en la limitación (iii). |
+| 3 | El poco margen que deja la forma podría ser propio de OKane2022. | Tratada | Fase 3a: con *plating* 10 veces más lento la conclusión se mantiene. Con *plating* más empinado en sobrepotencial la forma sí importa (WF-CV −6 a −12 %), y así se dice en el resumen, la discusión y la conclusión. El mensaje es ahora «cuánto vale la forma depende de la cinética y se puede medir». |
+| 4 | Un solo p para todos los tramos. | Tratada | H7: p por tramo no ayuda (2 de 24) y a 40 °C da formas degeneradas con los sondeos disponibles. |
+| 5 | WF-CV es una proyección miope de Pontriaguin. | Media | Fase 3a-fino: una búsqueda libre sobre los 12 tramos (CMA-ES, ~750 cargas DFN) solo mejora un 0,2–1,0 % a WF-CV, y la forma que encuentra es el mismo decrecimiento monótono. |
+| 6 | La BO de 4 escalones es un rival débil. | Tratada | H8 y H9: geo-ts gana en 16 de 16 a una BO con ARD y en 16 de 16 a una BO sobre una familia suave que contiene las formas óptimas. Se podría pedir aún TuRBO o BO de alta dimensión; ninguna de las dos se ha probado. |
+| 7 | ~110 cargas solo de tiempo por ejecución de 2b. | Media | El número se reporta y está en la limitación (vi). |
+| 8 | Lean cubre las proposiciones 1 y 2, no el aprendizaje. | Baja | Dicho con precisión. |
+| 9 | Solo dos temperaturas, una química (NMC/grafito, LG M50) en el DFN y ruido fijo del 2 %. | Media | Los datos de Attia añaden otra química (LFP/grafito), pero solo como análisis de rango. |
+| 10 | Congelación sin custodio independiente; una desviación en la fase 2. | Media | Documentado. En la fase 3 no hubo desviaciones del test congelado. El análisis *post hoc* (PH1) está separado, se llama así en el texto y su historial de correcciones técnicas, incluido un diagnóstico erróneo, está en `fase3/POSTHOC.md`. |
+| 11 | Parte de la ventaja de geocharge podría venir de buscar solo formas iso-daño. | Tratada en parte | H9 (wf-bo busca en una familia suave con esa estructura y pierde 16 de 16). |
+| 12 | H3 (aditividad) falló a 10 °C (5,4 %). | Media | En el resumen y en el texto. |
+| 13 | Con autocalentamiento el modelo separable falla (exploratorio). | Alta para la aplicación | En el texto, la figura, la discusión y la conclusión. Sigue siendo la extensión más urgente. |
+| 14 | Los datos de Attia son públicos desde 2020: el test no es ciego. | Media | Se dice expresamente. Lo que se congeló fue el análisis, antes de ejecutarlo, y el ajuste usa solo las predicciones tempranas. |
+| 15 | Las vidas predichas (escala de las predicciones tempranas) sobreestiman la vida final. | Baja | La prueba es de rango y así se dice en el pie de la figura 5. |
 
 ## C. Comprobaciones hechas
 
-* Resultado de la fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16); exploratorio térmico: WF-CV no completa. Detalle en `results/fase2/RESULTADOS_FASE2.md`; el resumen del artículo da los cuatro.
-
-* Tests: `python -m pytest -q tests` (112, pasan; repetido tras el test de la fase 2).
+* Fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16); exploratorio térmico: WF-CV no completa. Detalle en `results/fase2/RESULTADOS_FASE2.md`.
+* Fase 3 (test): HA ✔, H5 ✔ (4/4), H6a ✔ (5/6), H6b ✔ (6/6), H7 ✘ (2/24), H8 ✔ (16/16), H9 ✔ (16/16), H10 ✘ (τ = −0,50); *post hoc* PH1: 12/12 a favor de las formas a igual tiempo. Detalle en `results/fase3/RESULTADOS_FASE3.md` y `fase3/POSTHOC.md`.
+* Tests: `python -m pytest -q tests` (119, pasan).
 * Lean: `cd formal && lake build`, sin `sorry`; `#print axioms` muestra solo los tres estándar.
 * Cifras: `python paper/check_numbers.py` recalcula todas las macros desde los JSON y falla si alguna está desactualizada o pendiente.
-* Código congelado: `sha256sum -c fase2/FROZEN_CODE.sha256`.
+* Código congelado: `sha256sum -c fase2/FROZEN_CODE.sha256` y `sha256sum -c fase3/FROZEN_CODE.sha256`.
