@@ -33,7 +33,7 @@
 
 * Resultado de la fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16); exploratorio térmico: WF-CV no completa. Detalle en `results/fase2/RESULTADOS_FASE2.md`; el resumen del artículo da los cuatro.
 
-* Tests: `python -m pytest -q tests` (112).
+* Tests: `python -m pytest -q tests` (112, pasan; repetido tras el test de la fase 2).
 * Lean: `cd formal && lake build`, sin `sorry`; `#print axioms` muestra solo los tres estándar.
 * Cifras: `python paper/check_numbers.py` recalcula todas las macros desde los JSON y falla si alguna está desactualizada o pendiente.
 * Código congelado: `sha256sum -c fase2/FROZEN_CODE.sha256`.

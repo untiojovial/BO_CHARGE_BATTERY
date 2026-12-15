@@ -98,3 +98,9 @@ Lo que, hasta donde he podido ver, es nuevo: (i) la reformulación convexa en el
 **Características exactas desde la traza.** Si la corriente dentro de una celda no es constante (fase CV), el modelo sigue siendo lineal en $a$:
 $$D=\sum_k h_k b_k+\sum_k a_k F_k(p),\qquad F_k(p)=\int_{\{t:\,q(t)\in\text{celda }k\}}|I(t)|^p\,dt,$$
 y para corriente constante $F_k=h_k I_k^{p-1}$. El término $\sum h_k b_k$ (daño por unidad de carga que no depende de la corriente) es común a todas las cargas completas y entra como una constante desconocida con prior amplio. La BO de la fase 2b usa estas características (`fase2/dfn.py: cell_features`).
+
+## 7. Lo que mostró la fase 2 y el problema abierto
+
+Resultados completos en [results/fase2/RESULTADOS_FASE2.md](../results/fase2/RESULTADOS_FASE2.md). Con temperatura constante, el modelo separable funciona razonablemente (aditividad con error mediano del 4–5 %) y aprender $a(q)$ con los rasgos de traza y la constante $\beta$ gana a la BO sobre protocolos de 4 tramos en 16 de 16 ejecuciones.
+
+Con autocalentamiento (modelo térmico concentrado, exploratorio) falla: la tasa de daño depende de la temperatura de la celda, que es un estado con memoria. Una carga más rápida calienta más y, en OKane2022, eso reduce el *plating*, así que el daño por unidad de carga deja de crecer con la corriente ($R^2=0{,}39$). La extensión natural es una densidad $a(q,T)$ con una dinámica térmica $\dot T=\alpha I^2 R-\gamma(T-T_\infty)$. El problema deja de ser separable en $q$, pero en el dominio del SOC sigue siendo un problema de control con una sola variable de estado adicional ($T$ como función de $q$) y se puede atacar con el principio de Pontriaguin o con programación dinámica en una malla $(q,T)$. Está sin hacer.
