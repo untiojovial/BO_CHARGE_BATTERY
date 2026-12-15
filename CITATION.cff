@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "geocharge: fast charging as water-filling in the state-of-charge domain"
+authors:
+  - family-names: "Pérez González"
+    given-names: "Eduardo"
+repository-code: "https://github.com/untiojovial/BO_CHARGE_BATTERY"
+type: software
