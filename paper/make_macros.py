@@ -275,6 +275,109 @@ def attia():
     put("AttiaBetaZero", "zero" if beta == 0 else f"{beta:.2e}")
 
 
+def _dmg(r, f):
+    e = r.get(f)
+    return e["damage"] if e and e.get("complete") and e.get("damage") is not None else np.nan
+
+
+def _load3(name):
+    path = Path("results/fase3") / name
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def phase3():
+    """Phase 3a-c (DFN): fine search, plating variants, per-cell p, baselines, cycling."""
+    fams = ("cccv", "wf_cv", "wf_pk_cv", "dec_cv", "best4_cv")
+    fine = _load3("fine_test.json")
+    if fine:
+        gain = [100 * (1 - _dmg(r, "best12_cv") / np.nanmin([_dmg(r, f) for f in fams])) for r in fine]
+        wfgap = [100 * (_dmg(r, "wf_cv") / _dmg(r, "best12_cv") - 1) for r in fine]
+        put("FineN", len(fine), "{:d}")
+        put("FineOK", int(np.sum(np.array(gain) < 1.0)), "{:d}")
+        put("FineGainLo", np.nanmin(gain), "{:.2f}"); put("FineGainHi", np.nanmax(gain), "{:.2f}")
+        put("FineWFLo", np.nanmin(wfgap), "{:.1f}"); put("FineWFHi", np.nanmax(wfgap), "{:.1f}")
+        put("FineEvals", int(np.median([r["best12_cv"]["evals"] for r in fine])), "{:d}")
+        put("FineRuns", int(np.median([r["best12_cv"]["runs"] for r in fine])), "{:d}")
+        put("FineVerdict", "held" if np.sum(np.array(gain) < 1.0) >= 3 else "failed")
+    var = _load3("variants_test.json")
+    if var:
+        for v, name in (("slowplating", "Slow"), ("steepplating", "Steep")):
+            rs = [r for r in var if r["variant"] == v]
+            hi = [r for r in rs if r["stretch"] >= 1.3]
+            wins = sum(_dmg(r, "wf_cv") < _dmg(r, "cccv") for r in hi)
+            put(f"Var{name}Wins", wins, "{:d}"); put(f"Var{name}N", len(hi), "{:d}")
+            put(f"Var{name}Verdict", "held" if wins >= 5 else "failed")
+            rel = [100 * (_dmg(r, "wf_cv") / _dmg(r, "cccv") - 1) for r in rs]
+            put(f"Var{name}WFLo", np.nanmin(rel), "{:.1f}"); put(f"Var{name}WFHi", np.nanmax(rel), "{:.1f}")
+            best = [100 * (1 - np.nanmin([_dmg(r, f) for f in fams[1:] if f in r]) / _dmg(r, "cccv"))
+                    for r in rs]
+            put(f"Var{name}BestLo", np.nanmin(best), "{:.1f}"); put(f"Var{name}BestHi", np.nanmax(best), "{:.1f}")
+            r2 = [r["fit"]["r2"] for r in rs]
+            put(f"Var{name}RtwoLo", min(r2), "{:.2f}")
+            put(f"Var{name}P", np.median([r["fit"]["p"] for r in rs]), "{:.1f}")
+            put(f"Var{name}Complete", sum(bool(r["wf_cv"].get("complete")) for r in rs), "{:d}")
+            put(f"Var{name}All", len(rs), "{:d}")
+    pk_rows = [r for r in (fine or []) + (_load3("pk_test.json") or []) + (var or []) if "wf_pk_cv" in r]
+    if pk_rows:
+        rel = np.array([100 * (_dmg(r, "wf_pk_cv") / _dmg(r, "wf_cv") - 1) for r in pk_rows])
+        put("PkN", len(pk_rows), "{:d}")
+        put("PkBetter", int(np.sum(rel < 0)), "{:d}")
+        put("PkFail", int(np.sum(~np.isfinite(rel))), "{:d}")
+        put("PkMed", np.nanmedian(rel), "{:+.2f}")
+    loop = _load3("loop3_test.json")
+    if loop:
+        geo = {(r["temp_c"], r["stretch"], r["seed"]): r["rec_damage"]
+               for r in json.loads(Path("results/fase2/loop_test.json").read_text()) if r["method"] == "geo-ts"}
+        by = {(r["temp_c"], r["stretch"], r["seed"], r["method"]): r["rec_damage"] for r in loop}
+        for m, name in (("ms-bo-ard", "Ard"), ("wf-bo", "WfBO")):
+            ks = [k for k in sorted(geo) if k + (m,) in by]
+            other = np.array([by[k + (m,)] if by[k + (m,)] is not None else np.inf for k in ks])
+            g = np.array([geo[k] for k in ks])
+            diff = other - g
+            p = wilcoxon(np.where(np.isfinite(diff), diff, 1e6), alternative="greater").pvalue
+            rel = 100 * (other / g - 1)
+            put(f"Loop{name}Wins", int(np.sum(diff > 0)), "{:d}"); put(f"Loop{name}N", len(ks), "{:d}")
+            put(f"Loop{name}Med", float(np.median(rel)), "{:.1f}")
+            put(f"Loop{name}Max", float(np.max(rel[np.isfinite(rel)])), "{:.1f}")
+            put(f"Loop{name}P", f"\\num{{{p:.1e}}}" if p < 1e-3 else f"{p:.3f}")
+            put(f"Loop{name}Verdict", "held" if p < 0.05 else "failed")
+    cyc = _load3("cycles_test.json")
+    if cyc:
+        from scipy.stats import kendalltau
+        cf = ("cccv", "wf_cv", "dec_cv", "best4_cv")
+        taus, life, drift_cc, drift_wf, tmean = [], [], [], [], []
+        for r in cyc:
+            d = np.array([r[f]["single_damage"] for f in cf])
+            L = np.array([r[f]["cycles_to_target"] for f in cf])
+            taus.append(kendalltau(d, 1 / L).statistic)
+            life += [100 * (L[i] / L[0] - 1) for i in range(1, 4)]
+            cm = {f: np.array(r[f]["charge_min"]) for f in cf}
+            drift_cc.append(100 * (cm["cccv"][-1] / cm["cccv"][0] - 1))
+            drift_wf.append(100 * (cm["wf_cv"][-1] / cm["wf_cv"][0] - 1))
+            tmean.append(100 * (cm["cccv"].mean() / cm["wf_cv"].mean() - 1))
+        put("CycN", len(cyc), "{:d}")
+        put("CycTau", float(np.nanmean(taus)), "{:.2f}")
+        put("CycVerdict", "held" if np.nanmean(taus) >= 0.5 else "failed")
+        put("CycLifeLo", min(life), "{:.1f}"); put("CycLifeHi", max(life), "{:.1f}")
+        put("CycDriftCCLo", min(drift_cc), "{:.0f}"); put("CycDriftCCHi", max(drift_cc), "{:.0f}")
+        put("CycDriftWFLo", min(drift_wf), "{:.0f}"); put("CycDriftWFHi", max(drift_wf), "{:.0f}")
+        put("CycSlowLo", min(tmean), "{:.1f}"); put("CycSlowHi", max(tmean), "{:.1f}")
+        put("CycCyclesLo", min(r["cccv"]["cycles_to_target"] for r in cyc), "{:.0f}")
+        put("CycCyclesHi", max(r["cccv"]["cycles_to_target"] for r in cyc), "{:.0f}")
+    mat = _load3("cycles_matched.json")
+    if mat:
+        gains, worst = [], []
+        for r in mat:
+            g = [100 * (r[f]["cycles_to_target"] / r["cccv"]["cycles_to_target"] - 1)
+                 for f in ("wf_cv", "dec_cv", "best4_cv")]
+            gains += g
+        put("MatN", len(mat), "{:d}")
+        put("MatGainLo", min(gains), "{:.1f}"); put("MatGainHi", max(gains), "{:.1f}")
+        put("MatWins", sum(g > 0 for g in gains), "{:d}"); put("MatAll", len(gains), "{:d}")
+        put("MatIncomplete", sum(r[f].get("incomplete_charges", 0) for r in mat
+                                 for f in ("cccv", "wf_cv", "dec_cv", "best4_cv")), "{:d}")
+
+
 PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
            "StructHTwoBest", "StructAddTen", "StructAddForty", "StructBestFourBetter",
            "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread", "StructBestGainLo", "StructBestGainHi",
@@ -296,6 +399,7 @@ def main():
     loop()
     thermal()
     attia()
+    phase3()
     tex = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(NUM.items()))
     (OUT / "macros.tex").write_text(tex + "\n")
     (OUT / "numbers.json").write_text(json.dumps(NUM, indent=1))

@@ -100,5 +100,22 @@
  "AttiaAllLo": "496",
  "AttiaWorstLoss": "46",
  "AttiaTopSpread": "5",
- "AttiaBetaZero": "zero"
+ "AttiaBetaZero": "zero",
+ "PkN": "4",
+ "PkBetter": "0",
+ "PkFail": "2",
+ "PkMed": "+0.16",
+ "CycN": "4",
+ "CycTau": "-0.50",
+ "CycVerdict": "failed",
+ "CycLifeLo": "-1.6",
+ "CycLifeHi": "-0.0",
+ "CycDriftCCLo": "14",
+ "CycDriftCCHi": "29",
+ "CycDriftWFLo": "8",
+ "CycDriftWFHi": "23",
+ "CycSlowLo": "2.3",
+ "CycSlowHi": "4.2",
+ "CycCyclesLo": "13",
+ "CycCyclesHi": "38"
 }

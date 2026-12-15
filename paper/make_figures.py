@@ -238,8 +238,81 @@ def fig_attia():
     plt.close(fig)
 
 
+def fig_cycles():
+    path = Path("results/fase3/cycles_test.json")
+    if not path.exists():
+        return
+    cyc = sorted(json.loads(path.read_text()), key=lambda r: (r["temp_c"], r["stretch"]))
+    mpath = Path("results/fase3/cycles_matched.json")
+    mat = {(r["temp_c"], r["stretch"]): r for r in json.loads(mpath.read_text())} if mpath.exists() else {}
+    fams = (("wf_cv", "WF-CV", BLUE), ("dec_cv", "dec-CV", AQUA), ("best4_cv", "best-4-CV", VIOLET))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.8), gridspec_kw={"width_ratios": [1, 1.3], "wspace": 0.38})
+    r = cyc[0]
+    for f, label, color in (("cccv", "CC-CV", ORANGE), ("wf_cv", "WF-CV", BLUE)):
+        t = np.array(r[f]["charge_min"])
+        ax1.plot(np.arange(1, len(t) + 1), t, color=color, marker="o", ms=3, label=label)
+    ax1.set_xlabel("cycle")
+    ax1.set_ylabel("charge time (min)")
+    ax1.legend(fontsize=8, loc="upper left")
+    ax1.set_title(f"(a) rates fixed at cycle 1, {r['temp_c']:.0f} °C, "
+                  f"$\\tau={r['stretch']}\\,\\tau_{{\\min}}$", fontsize=9, loc="left")
+    x = np.arange(len(cyc))
+    w = 0.13
+    for k, (f, label, color) in enumerate(fams):
+        fixed = [100 * (c[f]["cycles_to_target"] / c["cccv"]["cycles_to_target"] - 1) for c in cyc]
+        ax2.bar(x + (k - 2.5) * w, fixed, width=w, color=color, alpha=0.4)
+        m = [mat.get((c["temp_c"], c["stretch"])) for c in cyc]
+        matched = [100 * (mm[f]["cycles_to_target"] / mm["cccv"]["cycles_to_target"] - 1) if mm else np.nan
+                   for mm in m]
+        ax2.bar(x + (k + 0.5) * w, matched, width=w, color=color, label=label)
+    ax2.axhline(0, color=MUTED, lw=0.8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([f"{c['temp_c']:.0f} °C\n×{c['stretch']}" for c in cyc])
+    ax2.set_ylabel("cycles to 20 % loss\nvs CC-CV (%)")
+    ax2.legend(fontsize=7, loc="lower left", ncol=3)
+    ax2.set_title("(b) life vs CC-CV; pale: rates fixed, solid: time matched", fontsize=8, loc="left")
+    lo = min(ax2.get_ylim()[0], -2.2)
+    ax2.set_ylim(lo, 1.8)
+    fig.savefig(OUT / "cycles.pdf")
+    plt.close(fig)
+
+
+def fig_fine():
+    path = Path("results/fase3/fine_test.json")
+    if not path.exists():
+        return
+    rows = sorted(json.loads(path.read_text()), key=lambda r: (r["temp_c"], r["stretch"]))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6))
+    ax1, ax2 = axes
+    colors = [BLUE, AQUA, ORANGE, VIOLET]
+    for r, color in zip(rows, colors):
+        b = r["best12_cv"]
+        traj = np.array(b["trajectory"], dtype=float)
+        ref = r["cccv"]["damage"]
+        ax1.plot(np.arange(1, len(traj) + 1), 100 * (1 - traj / ref), color=color,
+                 label=f"{r['temp_c']:.0f} °C, ×{r['stretch']}")
+        ax1.axhline(100 * (1 - r["wf_cv"]["damage"] / ref), color=color, ls=":", lw=1)
+    ax1.set_xlabel("CMA-ES evaluation")
+    ax1.set_ylabel("damage below CC-CV (%)")
+    ax1.legend(fontsize=7, loc="lower right")
+    ax1.set_title("(a) 12-cell search (dotted: WF-CV)", fontsize=9, loc="left")
+    soc = 12.5 + 5.0 * np.arange(12)
+    for r, color in zip(rows, colors):
+        for f, ls in (("wf_cv", ":"), ("best12_cv", "-")):
+            s = np.asarray(r[f].get("shape", []), dtype=float)
+            if s.size == 12:
+                ax2.step(soc, s / s.max(), where="mid", color=color, ls=ls, lw=1.4)
+    ax2.set_xlabel("SOC (%)")
+    ax2.set_ylabel("relative current")
+    ax2.set_title("(b) shapes: WF-CV dotted, best-12 solid", fontsize=9, loc="left")
+    fig.savefig(OUT / "fine.pdf")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    fig_cycles()
+    fig_fine()
     fig_waterfill()
     fig_synthetic()
     fig_pilot()
