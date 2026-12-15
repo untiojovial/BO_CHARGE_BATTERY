@@ -47,11 +47,12 @@ def _charge(cell, state, shape, x, start_soc=None):
 
 
 def _matched_charge(cell, state, shape, x0, tau, tol=0.003, max_runs=8):
-    pts = []
+    pts, bad = [], []
     x = float(np.clip(x0, 0.1, cell.max_rate))
     for _ in range(max_runs):
         sol, t_h, ok = _charge(cell, state, shape, x)
         if not ok:
+            bad.append((abs(t_h - tau), x, t_h, sol))
             x *= 0.9
             continue
         pts.append((abs(t_h - tau), x, t_h, sol))
@@ -69,17 +70,21 @@ def _matched_charge(cell, state, shape, x0, tau, tol=0.003, max_runs=8):
         if abs(x_new - x) < 1e-9:
             break
         x = x_new
+    if not pts:   # the aged cell cannot reach Q1 below V_MAX any more: keep the closest charge
+        err, x, t_h, sol = min(bad, key=lambda p: p[0])
+        return sol, x, t_h, len(bad), False
     err, x, t_h, sol = min(pts, key=lambda p: p[0])
-    return sol, x, t_h, len(pts)
+    return sol, x, t_h, len(pts) + len(bad), True
 
 
 def cycle_matched(cell, shape, x0, tau, v_bottom):
     loss_target = LOSS_TARGET * cell.capacity * 1e3
-    state, losses, times, scales, runs = None, [], [], [], 0
+    state, losses, times, scales, runs, incomplete = None, [], [], [], 0, 0
     x = x0
     for _ in range(MAX_CYCLES):
-        sol, x, t_h, n = _matched_charge(cell, state, shape, x, tau)
+        sol, x, t_h, n, ok = _matched_charge(cell, state, shape, x, tau)
         runs += n
+        incomplete += int(not ok)
         times.append(t_h * 60)
         scales.append(x)
         rest = pybamm.Simulation(cell.model, parameter_values=cell.pv,
@@ -101,7 +106,8 @@ def cycle_matched(cell, shape, x0, tau, v_bottom):
     else:
         life = float("nan")
     return {"cycles_to_target": float(life), "loss_per_cycle": np.diff(np.r_[0, losses]).tolist(),
-            "charge_min": times, "scale": scales, "runs": runs, "n_cycles": len(losses)}
+            "charge_min": times, "scale": scales, "runs": runs, "n_cycles": len(losses),
+            "incomplete_charges": incomplete}
 
 
 def condition(args):

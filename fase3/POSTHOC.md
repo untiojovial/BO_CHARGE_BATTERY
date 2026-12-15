@@ -11,3 +11,5 @@
 **Qué no cambia.** H10 se evalúa como estaba escrita, con `cycles_test.json`.
 
 *Corrección técnica (mismo día):* la primera ejecución de PH1 se detuvo en una condición con un error de PyBaMM: el vector de tiempo no era creciente al encadenar el descanso tras la carga. El descanso arranca ahora desde el último estado de la carga (`last_state`), igual que la descarga. No cambia nada del método, y se repitieron las cuatro condiciones.
+
+*Segunda corrección técnica:* en una condición, la celda envejecida dejó de poder cargar la ventana 10→70 % por debajo de V_max: la fase CV terminaba en C/200 antes de llegar a Q1, así que ninguna carga candidata se completaba. Ahora se acepta la carga más cercana a τ y se cuenta como incompleta (`incomplete_charges`). El estudio prerregistrado (`cycles.py`) tampoco exige que cada ciclo complete la ventana.
