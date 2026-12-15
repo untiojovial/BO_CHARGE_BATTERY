@@ -6,3 +6,6 @@ authors:
     given-names: "Eduardo"
 repository-code: "https://github.com/untiojovial/BO_CHARGE_BATTERY"
 type: software
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-15"

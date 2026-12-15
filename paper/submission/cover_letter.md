@@ -12,7 +12,9 @@ The empirical part reports a synthetic benchmark, a Doyle–Fuller–Newman stud
 
 The results are reported in full, including deviations and failed hypotheses: additivity at 10 °C, exponents varying with state of charge, and the transfer from single-charge damage to cycle life when the currents are not re-matched to the charging time as the cell ages (the transfer holds, post hoc, when they are). Some findings limit the method's practical value: at fixed time and with the default plating kinetics, protocol shape changes the damage of one charge by a few per cent, whereas temperature changes it several-fold, and with self-heating the separable damage model breaks down. When plating depends more steeply on overpotential, the closed form gains 6–12 % over CC-CV, so how much shaping is worth is itself a property of the cell that the method estimates. We believe that these findings are themselves useful to the community designing experimental campaigns for fast charging.
 
-All code, data, frozen protocols and proofs are publicly available. The manuscript has not been published and is not under consideration elsewhere. The author used an AI assistant during the work, as declared in the manuscript.
+The work fits the scope of *Applied Energy* as a contribution to the operation of electrochemical energy storage: it gives charger designers a closed-form protocol, a certified limit on what any protocol can achieve, and a data-efficient way to calibrate both on a given cell, and it builds on the Bayesian-optimization approach to fast charging published in this journal by Jiang et al. (2022).
+
+All code, results, frozen protocols and proofs are publicly available under the MIT licence. The manuscript has not been published and is not under consideration elsewhere. The author used an AI assistant during the work, as declared in the manuscript.
 
 Sincerely,
 

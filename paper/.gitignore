@@ -5,3 +5,5 @@
 *.fdb_latexmk
 *.out
 *.spl
+preprint.pdf
+preprint.bbl

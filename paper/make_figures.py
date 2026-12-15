@@ -310,8 +310,62 @@ def fig_fine():
     plt.close(fig)
 
 
+def fig_graphical_abstract():
+    """Graphical abstract for Applied Energy (min. 1328 x 531 px, read at 13 x 5 cm)."""
+    path = Path("results/fase3/attia.json")
+    if not path.exists():
+        return
+    d = json.loads(path.read_text())
+    fig = plt.figure(figsize=(13.28 / 2.0, 5.31 / 2.0))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.0, 1.0], wspace=0.38)
+    ax0 = fig.add_subplot(gs[0]); ax0.axis("off")
+    lines = [(0.98, "Charge in the SOC domain", 9, INK, "bold"),
+             (0.84, r"$s(q)=1/I(q)$:  $\min_s \int a(q)\,s^{1-p}dq$", 8.5, INK, "normal"),
+             (0.73, r"s.t. $\int s\,dq=\tau$,  $s\geq 1/u(q)$", 8, MUTED, "normal"),
+             (0.58, "convex, closed-form optimum", 8.5, INK, "normal"),
+             (0.47, r"$I^\star=\min\{u,\ a^{-1/p}/c\}$", 8.5, BLUE, "normal"),
+             (0.36, r"bound $D\geq\Lambda^p/\tau^{p-1}$ (Lean 4)", 8, INK, "normal"),
+             (0.20, "Learn $a(q)$ by Bayesian inference:", 8, INK, "bold"),
+             (0.09, "beats 3 BO baselines, 16/16 DFN runs each", 8, INK, "normal")]
+    for y, txt, fs, col, wt in lines:
+        ax0.text(0.0, y, txt, fontsize=fs, color=col, weight=wt, va="top", transform=ax0.transAxes)
+    h, q, a, u, p = example_instance()
+    floor = float(h @ (1 / u))
+    ax1 = fig.add_subplot(gs[1])
+    ax1.plot(q, u, color=MUTED, lw=1.0, ls="--")
+    prof = waterfill(a, h, 1.6 * floor, p, 1 / u)
+    ax1.plot(q, prof.current, color=BLUE, lw=2.2)
+    ax1.fill_between(q, 0, prof.current, color=BLUE, alpha=0.12)
+    ax1.text(0.03, u[3] + 0.15, "limit $u(q)$", fontsize=7.5, color=MUTED)
+    ax1.text(0.05, 0.25, r"$I^\star(q)$", fontsize=9, color=BLUE)
+    ax1.set_xlabel("state of charge $q$", fontsize=8)
+    ax1.set_ylabel("C-rate", fontsize=8)
+    ax1.set_title("Water-filling optimum", fontsize=9, weight="bold", loc="left")
+    ax1.tick_params(labelsize=7)
+    ax1.set_ylim(0, 4.4)
+    ax2 = fig.add_subplot(gs[2])
+    wf = np.array(d["waterfill"]["I"])
+    top = np.array([4.8, 5.2, 5.2, 0.2 / (1 / 6 - 0.2 / 4.8 - 0.4 / 5.2)])
+    xw = np.arange(4)
+    ax2.bar(xw - 0.19, top, width=0.38, color=ORANGE, label="best of closed-loop search")
+    ax2.bar(xw + 0.19, wf, width=0.38, color=BLUE, label="closed form, fitted")
+    ax2.set_xticks(xw); ax2.set_xticklabels(["0–20", "20–40", "40–60", "60–80"], fontsize=7)
+    ax2.set_xlabel("SOC window (%), 185 real cells", fontsize=8)
+    ax2.set_ylabel("C-rate", fontsize=8)
+    ax2.set_ylim(0, 8.3)
+    ax2.tick_params(labelsize=7)
+    m = d["metrics"]["separable"]
+    ax2.legend(fontsize=6.5, loc="upper left")
+    ax2.set_title(f"Real cells: rank \u03c1 = {m['spearman']:.2f}", fontsize=9, weight="bold", loc="left")
+    fig.subplots_adjust(left=0.02, right=0.995, bottom=0.19, top=0.88)
+    fig.savefig(OUT / "graphical_abstract.pdf", bbox_inches=None)
+    fig.savefig(Path("paper/submission/graphical_abstract.png"), dpi=400, bbox_inches=None)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    fig_graphical_abstract()
     fig_cycles()
     fig_fine()
     fig_waterfill()

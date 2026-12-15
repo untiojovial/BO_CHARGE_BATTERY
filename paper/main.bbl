@@ -12,272 +12,272 @@
 \providecommand{\bibinfo}[2]{#2}
 \ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
 %Type = Article
+\bibitem[{O'Kane et~al.(2022)O'Kane, Ai, Madabattula, Alonso-Alvarez, Timms,
+  Sulzer, Edge, Wu, Offer, and Marinescu}]{okane2022lithium}
+\bibinfo{author}{S.~E.~J. O'Kane}, \bibinfo{author}{W.~Ai},
+  \bibinfo{author}{G.~Madabattula}, \bibinfo{author}{D.~Alonso-Alvarez},
+  \bibinfo{author}{R.~Timms}, \bibinfo{author}{V.~Sulzer},
+  \bibinfo{author}{J.~S. Edge}, \bibinfo{author}{B.~Wu}, \bibinfo{author}{G.~J.
+  Offer}, \bibinfo{author}{M.~Marinescu},
+\newblock \bibinfo{title}{Lithium-ion battery degradation: how to model it},
+\newblock \bibinfo{journal}{Physical Chemistry Chemical Physics}
+  \bibinfo{volume}{24} (\bibinfo{year}{2022}) \bibinfo{pages}{7909--7922}.
+  \DOIprefix\doi{10.1039/D2CP00417H}.
+%Type = Article
+\bibitem[{Perez et~al.(2017)Perez, Hu, Dey, and Moura}]{perez2017optimal}
+\bibinfo{author}{H.~E. Perez}, \bibinfo{author}{X.~Hu},
+  \bibinfo{author}{S.~Dey}, \bibinfo{author}{S.~J. Moura},
+\newblock \bibinfo{title}{Optimal charging of {Li}-ion batteries with coupled
+  electro-thermal-aging dynamics},
+\newblock \bibinfo{journal}{IEEE Transactions on Vehicular Technology}
+  \bibinfo{volume}{66} (\bibinfo{year}{2017}) \bibinfo{pages}{7761--7770}.
+  \DOIprefix\doi{10.1109/TVT.2017.2676044}.
+%Type = Article
+\bibitem[{Nnorom et~al.(2026)Nnorom, Ogut, Boyd, and Levis}]{nnorom2026aging}
+\bibinfo{author}{O.~Nnorom}, \bibinfo{author}{M.~G. Ogut},
+  \bibinfo{author}{S.~Boyd}, \bibinfo{author}{P.~Levis},
+\newblock \bibinfo{title}{Aging-aware battery control via convex optimization},
+\newblock \bibinfo{journal}{Optimization and Engineering} \bibinfo{volume}{27}
+  (\bibinfo{year}{2026}) \bibinfo{pages}{1303--1326}.
+  \DOIprefix\doi{10.1007/s11081-025-10050-9}.
+%Type = Article
 \bibitem[{Abdollahi et~al.(2016)Abdollahi, Han, Avvari, Raghunathan,
-  Balasingam, Pattipati and Bar-Shalom}]{abdollahi2016optimal}
-\bibinfo{author}{Abdollahi, A.}, \bibinfo{author}{Han, X.},
-  \bibinfo{author}{Avvari, G.V.}, \bibinfo{author}{Raghunathan, N.},
-  \bibinfo{author}{Balasingam, B.}, \bibinfo{author}{Pattipati, K.R.},
-  \bibinfo{author}{Bar-Shalom, Y.}, \bibinfo{year}{2016}.
+  Balasingam, Pattipati, and Bar-Shalom}]{abdollahi2016optimal}
+\bibinfo{author}{A.~Abdollahi}, \bibinfo{author}{X.~Han},
+  \bibinfo{author}{G.~V. Avvari}, \bibinfo{author}{N.~Raghunathan},
+  \bibinfo{author}{B.~Balasingam}, \bibinfo{author}{K.~R. Pattipati},
+  \bibinfo{author}{Y.~Bar-Shalom},
 \newblock \bibinfo{title}{Optimal battery charging, part {I}: Minimizing
   time-to-charge, energy loss, and temperature rise for {OCV}-resistance
-  battery model}.
-\newblock \bibinfo{journal}{Journal of Power Sources} \bibinfo{volume}{303},
-  \bibinfo{pages}{388--398}.
+  battery model},
+\newblock \bibinfo{journal}{Journal of Power Sources} \bibinfo{volume}{303}
+  (\bibinfo{year}{2016}) \bibinfo{pages}{388--398}.
+  \DOIprefix\doi{10.1016/j.jpowsour.2015.02.075}.
 %Type = Article
 \bibitem[{Attia et~al.(2020)Attia, Grover, Jin, Severson, Markov, Liao, Chen,
-  Cheong, Perkins, Yang, Herring, Aykol, Harris, Braatz, Ermon and
+  Cheong, Perkins, Yang, Herring, Aykol, Harris, Braatz, Ermon, and
   Chueh}]{attia2020closed}
-\bibinfo{author}{Attia, P.M.}, \bibinfo{author}{Grover, A.},
-  \bibinfo{author}{Jin, N.}, \bibinfo{author}{Severson, K.A.},
-  \bibinfo{author}{Markov, T.M.}, \bibinfo{author}{Liao, Y.H.},
-  \bibinfo{author}{Chen, M.H.}, \bibinfo{author}{Cheong, B.},
-  \bibinfo{author}{Perkins, N.}, \bibinfo{author}{Yang, Z.},
-  \bibinfo{author}{Herring, P.K.}, \bibinfo{author}{Aykol, M.},
-  \bibinfo{author}{Harris, S.J.}, \bibinfo{author}{Braatz, R.D.},
-  \bibinfo{author}{Ermon, S.}, \bibinfo{author}{Chueh, W.C.},
-  \bibinfo{year}{2020}.
+\bibinfo{author}{P.~M. Attia}, \bibinfo{author}{A.~Grover},
+  \bibinfo{author}{N.~Jin}, \bibinfo{author}{K.~A. Severson},
+  \bibinfo{author}{T.~M. Markov}, \bibinfo{author}{Y.-H. Liao},
+  \bibinfo{author}{M.~H. Chen}, \bibinfo{author}{B.~Cheong},
+  \bibinfo{author}{N.~Perkins}, \bibinfo{author}{Z.~Yang},
+  \bibinfo{author}{P.~K. Herring}, \bibinfo{author}{M.~Aykol},
+  \bibinfo{author}{S.~J. Harris}, \bibinfo{author}{R.~D. Braatz},
+  \bibinfo{author}{S.~Ermon}, \bibinfo{author}{W.~C. Chueh},
 \newblock \bibinfo{title}{Closed-loop optimization of fast-charging protocols
-  for batteries with machine learning}.
-\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{578},
-  \bibinfo{pages}{397--402}.
-\newblock \DOIprefix\doi{10.1038/s41586-020-1994-5}.
-%Type = Book
-\bibitem[{Boyd and Vandenberghe(2004)}]{boyd2004convex}
-\bibinfo{author}{Boyd, S.}, \bibinfo{author}{Vandenberghe, L.},
-  \bibinfo{year}{2004}.
-\newblock \bibinfo{title}{Convex Optimization}.
-\newblock \bibinfo{publisher}{Cambridge University Press}.
-%Type = Article
-\bibitem[{Chen et~al.(2020)Chen, Brosa~Planella, O'Regan, Gastol, Widanage and
-  Kendrick}]{chen2020development}
-\bibinfo{author}{Chen, C.H.}, \bibinfo{author}{Brosa~Planella, F.},
-  \bibinfo{author}{O'Regan, K.}, \bibinfo{author}{Gastol, D.},
-  \bibinfo{author}{Widanage, W.D.}, \bibinfo{author}{Kendrick, E.},
-  \bibinfo{year}{2020}.
-\newblock \bibinfo{title}{Development of experimental techniques for
-  parameterization of multi-scale lithium-ion battery models}.
-\newblock \bibinfo{journal}{Journal of The Electrochemical Society}
-  \bibinfo{volume}{167}, \bibinfo{pages}{080534}.
-\newblock \DOIprefix\doi{10.1149/1945-7111/ab9050}.
-%Type = Book
-\bibitem[{Cover and Thomas(2006)}]{cover2006elements}
-\bibinfo{author}{Cover, T.M.}, \bibinfo{author}{Thomas, J.A.},
-  \bibinfo{year}{2006}.
-\newblock \bibinfo{title}{Elements of Information Theory}.
-\newblock \bibinfo{edition}{2} ed., \bibinfo{publisher}{Wiley}.
-%Type = Article
-\bibitem[{Doyle et~al.(1993)Doyle, Fuller and Newman}]{doyle1993modeling}
-\bibinfo{author}{Doyle, M.}, \bibinfo{author}{Fuller, T.F.},
-  \bibinfo{author}{Newman, J.}, \bibinfo{year}{1993}.
-\newblock \bibinfo{title}{Modeling of galvanostatic charge and discharge of the
-  lithium/polymer/insertion cell}.
-\newblock \bibinfo{journal}{Journal of The Electrochemical Society}
-  \bibinfo{volume}{140}, \bibinfo{pages}{1526--1533}.
-%Type = Misc
-\bibitem[{Drummond et~al.(2023)Drummond, Courtier, Howey, Couto and
-  Guiver}]{drummond2023constrained}
-\bibinfo{author}{Drummond, R.}, \bibinfo{author}{Courtier, N.E.},
-  \bibinfo{author}{Howey, D.A.}, \bibinfo{author}{Couto, L.D.},
-  \bibinfo{author}{Guiver, C.}, \bibinfo{year}{2023}.
-\newblock \bibinfo{title}{Constrained optimal control of monotone systems with
-  applications to battery fast-charging}.
-\newblock \href{http://arxiv.org/abs/2301.07461}{{\tt arXiv:2301.07461}}.
-%Type = Article
-\bibitem[{Frazier et~al.(2009)Frazier, Powell and
-  Dayanik}]{frazier2009knowledge}
-\bibinfo{author}{Frazier, P.}, \bibinfo{author}{Powell, W.},
-  \bibinfo{author}{Dayanik, S.}, \bibinfo{year}{2009}.
-\newblock \bibinfo{title}{The knowledge-gradient policy for correlated normal
-  beliefs}.
-\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{21},
-  \bibinfo{pages}{599--613}.
-%Type = Book
-\bibitem[{Hardy et~al.(1952)Hardy, Littlewood and
-  P{\'o}lya}]{hardy1952inequalities}
-\bibinfo{author}{Hardy, G.H.}, \bibinfo{author}{Littlewood, J.E.},
-  \bibinfo{author}{P{\'o}lya, G.}, \bibinfo{year}{1952}.
-\newblock \bibinfo{title}{Inequalities}.
-\newblock \bibinfo{edition}{2} ed., \bibinfo{publisher}{Cambridge University
-  Press}.
-%Type = Article
-\bibitem[{Hartl et~al.(1995)Hartl, Sethi and Vickson}]{hartl1995survey}
-\bibinfo{author}{Hartl, R.F.}, \bibinfo{author}{Sethi, S.P.},
-  \bibinfo{author}{Vickson, R.G.}, \bibinfo{year}{1995}.
-\newblock \bibinfo{title}{A survey of the maximum principles for optimal
-  control problems with state constraints}.
-\newblock \bibinfo{journal}{SIAM Review} \bibinfo{volume}{37},
-  \bibinfo{pages}{181--218}.
-%Type = Article
-\bibitem[{Jiang et~al.(2022)Jiang, Berliner, Lai, Asinger, Zhao, Herring,
-  Bazant and Braatz}]{jiang2022fast}
-\bibinfo{author}{Jiang, B.}, \bibinfo{author}{Berliner, M.D.},
-  \bibinfo{author}{Lai, K.}, \bibinfo{author}{Asinger, P.A.},
-  \bibinfo{author}{Zhao, H.}, \bibinfo{author}{Herring, P.K.},
-  \bibinfo{author}{Bazant, M.Z.}, \bibinfo{author}{Braatz, R.D.},
-  \bibinfo{year}{2022}.
-\newblock \bibinfo{title}{Fast charging design for lithium-ion batteries via
-  {B}ayesian optimization}.
-\newblock \bibinfo{journal}{Applied Energy} \bibinfo{volume}{307},
-  \bibinfo{pages}{118244}.
-\newblock \DOIprefix\doi{10.1016/j.apenergy.2021.118244}.
-%Type = Article
-\bibitem[{Jones et~al.(1998)Jones, Schonlau and Welch}]{jones1998efficient}
-\bibinfo{author}{Jones, D.R.}, \bibinfo{author}{Schonlau, M.},
-  \bibinfo{author}{Welch, W.J.}, \bibinfo{year}{1998}.
-\newblock \bibinfo{title}{Efficient global optimization of expensive black-box
-  functions}.
-\newblock \bibinfo{journal}{Journal of Global Optimization}
-  \bibinfo{volume}{13}, \bibinfo{pages}{455--492}.
-%Type = Misc
-\bibitem[{Mannattil and Mahadevan(2026)}]{mannattil2026diffusion}
-\bibinfo{author}{Mannattil, M.}, \bibinfo{author}{Mahadevan, L.},
-  \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{Optimizing diffusion-limited transport, with
-  applications to electrochemical systems}.
-\newblock \href{http://arxiv.org/abs/2609.00849}{{\tt arXiv:2609.00849}}.
-%Type = Inproceedings
-\bibitem[{de~Moura and Ullrich(2021)}]{moura2021lean4}
-\bibinfo{author}{de~Moura, L.}, \bibinfo{author}{Ullrich, S.},
-  \bibinfo{year}{2021}.
-\newblock \bibinfo{title}{The {L}ean 4 theorem prover and programming
-  language}, in: \bibinfo{booktitle}{Automated Deduction -- CADE 28}, pp.
-  \bibinfo{pages}{625--635}.
-%Type = Article
-\bibitem[{Nnorom~Jr. et~al.(2026)Nnorom~Jr., Ogut, Boyd and
-  Levis}]{nnorom2026aging}
-\bibinfo{author}{Nnorom~Jr., O.}, \bibinfo{author}{Ogut, G.},
-  \bibinfo{author}{Boyd, S.}, \bibinfo{author}{Levis, P.},
-  \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{Aging-aware battery control via convex optimization}.
-\newblock \bibinfo{journal}{Optimization and Engineering} \bibinfo{volume}{27},
-  \bibinfo{pages}{1303--1326}.
-\newblock \bibinfo{note}{ArXiv:2505.09030}.
-%Type = Article
-\bibitem[{O'Kane et~al.(2022)O'Kane, Ai, Madabattula, Alonso-Alvarez, Timms,
-  Sulzer, Edge, Wu, Offer and Marinescu}]{okane2022lithium}
-\bibinfo{author}{O'Kane, S.E.J.}, \bibinfo{author}{Ai, W.},
-  \bibinfo{author}{Madabattula, G.}, \bibinfo{author}{Alonso-Alvarez, D.},
-  \bibinfo{author}{Timms, R.}, \bibinfo{author}{Sulzer, V.},
-  \bibinfo{author}{Edge, J.S.}, \bibinfo{author}{Wu, B.},
-  \bibinfo{author}{Offer, G.J.}, \bibinfo{author}{Marinescu, M.},
-  \bibinfo{year}{2022}.
-\newblock \bibinfo{title}{Lithium-ion battery degradation: how to model it}.
-\newblock \bibinfo{journal}{Physical Chemistry Chemical Physics}
-  \bibinfo{volume}{24}, \bibinfo{pages}{7909--7922}.
-\newblock \DOIprefix\doi{10.1039/D2CP00417H}.
-%Type = Inproceedings
-\bibitem[{Park et~al.(2020)Park, Lee, Ahn, Tomlin and Moura}]{park2020optimal}
-\bibinfo{author}{Park, S.}, \bibinfo{author}{Lee, D.}, \bibinfo{author}{Ahn,
-  H.J.}, \bibinfo{author}{Tomlin, C.J.}, \bibinfo{author}{Moura, S.J.},
-  \bibinfo{year}{2020}.
-\newblock \bibinfo{title}{Optimal control of battery fast charging based-on
-  {Pontryagin's} minimum principle}, in: \bibinfo{booktitle}{59th IEEE
-  Conference on Decision and Control (CDC)}, pp. \bibinfo{pages}{3506--3513}.
-\newblock \DOIprefix\doi{10.1109/CDC42340.2020.9304409}.
-%Type = Article
-\bibitem[{Perez et~al.(2017)Perez, Hu, Dey and Moura}]{perez2017optimal}
-\bibinfo{author}{Perez, H.E.}, \bibinfo{author}{Hu, X.}, \bibinfo{author}{Dey,
-  S.}, \bibinfo{author}{Moura, S.J.}, \bibinfo{year}{2017}.
-\newblock \bibinfo{title}{Optimal charging of {Li}-ion batteries with coupled
-  electro-thermal-aging dynamics}.
-\newblock \bibinfo{journal}{IEEE Transactions on Vehicular Technology}
-  \bibinfo{volume}{66}, \bibinfo{pages}{7761--7770}.
-\newblock \DOIprefix\doi{10.1109/TVT.2017.2676044}.
-%Type = Book
-\bibitem[{Rasmussen and Williams(2006)}]{rasmussen2006gaussian}
-\bibinfo{author}{Rasmussen, C.E.}, \bibinfo{author}{Williams, C.K.I.},
-  \bibinfo{year}{2006}.
-\newblock \bibinfo{title}{Gaussian Processes for Machine Learning}.
-\newblock \bibinfo{publisher}{MIT Press}.
-%Type = Article
-\bibitem[{Russo et~al.(2018)Russo, Van~Roy, Kazerouni, Osband and
-  Wen}]{russo2018tutorial}
-\bibinfo{author}{Russo, D.J.}, \bibinfo{author}{Van~Roy, B.},
-  \bibinfo{author}{Kazerouni, A.}, \bibinfo{author}{Osband, I.},
-  \bibinfo{author}{Wen, Z.}, \bibinfo{year}{2018}.
-\newblock \bibinfo{title}{A tutorial on {T}hompson sampling}.
-\newblock \bibinfo{journal}{Foundations and Trends in Machine Learning}
-  \bibinfo{volume}{11}, \bibinfo{pages}{1--96}.
-%Type = Article
-\bibitem[{Salamon and Berry(1983)}]{salamon1983thermodynamic}
-\bibinfo{author}{Salamon, P.}, \bibinfo{author}{Berry, R.S.},
-  \bibinfo{year}{1983}.
-\newblock \bibinfo{title}{Thermodynamic length and dissipated availability}.
-\newblock \bibinfo{journal}{Physical Review Letters} \bibinfo{volume}{51},
-  \bibinfo{pages}{1127--1130}.
+  for batteries with machine learning},
+\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{578}
+  (\bibinfo{year}{2020}) \bibinfo{pages}{397--402}.
+  \DOIprefix\doi{10.1038/s41586-020-1994-5}.
 %Type = Article
 \bibitem[{Severson et~al.(2019)Severson, Attia, Jin, Perkins, Jiang, Yang,
-  Chen, Aykol, Herring, Fraggedakis, Bazant, Harris, Chueh and
+  Chen, Aykol, Herring, Fraggedakis, Bazant, Harris, Chueh, and
   Braatz}]{severson2019data}
-\bibinfo{author}{Severson, K.A.}, \bibinfo{author}{Attia, P.M.},
-  \bibinfo{author}{Jin, N.}, \bibinfo{author}{Perkins, N.},
-  \bibinfo{author}{Jiang, B.}, \bibinfo{author}{Yang, Z.},
-  \bibinfo{author}{Chen, M.H.}, \bibinfo{author}{Aykol, M.},
-  \bibinfo{author}{Herring, P.K.}, \bibinfo{author}{Fraggedakis, D.},
-  \bibinfo{author}{Bazant, M.Z.}, \bibinfo{author}{Harris, S.J.},
-  \bibinfo{author}{Chueh, W.C.}, \bibinfo{author}{Braatz, R.D.},
-  \bibinfo{year}{2019}.
+\bibinfo{author}{K.~A. Severson}, \bibinfo{author}{P.~M. Attia},
+  \bibinfo{author}{N.~Jin}, \bibinfo{author}{N.~Perkins},
+  \bibinfo{author}{B.~Jiang}, \bibinfo{author}{Z.~Yang}, \bibinfo{author}{M.~H.
+  Chen}, \bibinfo{author}{M.~Aykol}, \bibinfo{author}{P.~K. Herring},
+  \bibinfo{author}{D.~Fraggedakis}, \bibinfo{author}{M.~Z. Bazant},
+  \bibinfo{author}{S.~J. Harris}, \bibinfo{author}{W.~C. Chueh},
+  \bibinfo{author}{R.~D. Braatz},
 \newblock \bibinfo{title}{Data-driven prediction of battery cycle life before
-  capacity degradation}.
-\newblock \bibinfo{journal}{Nature Energy} \bibinfo{volume}{4},
-  \bibinfo{pages}{383--391}.
-%Type = Misc
-\bibitem[{Shi et~al.(2025)Shi, Sass, Wu, Kim, Ma, Shin and
-  Braatz}]{shi2025bangride}
-\bibinfo{author}{Shi, S.}, \bibinfo{author}{Sass, J.}, \bibinfo{author}{Wu,
-  J.}, \bibinfo{author}{Kim, M.}, \bibinfo{author}{Ma, Y.},
-  \bibinfo{author}{Shin, S.}, \bibinfo{author}{Braatz, R.D.},
-  \bibinfo{year}{2025}.
-\newblock \bibinfo{title}{Bang-ride optimal control: Monotonicity, external
-  positivity, and fast battery charging}.
-\newblock \href{http://arxiv.org/abs/2508.09010}{{\tt arXiv:2508.09010}}.
+  capacity degradation},
+\newblock \bibinfo{journal}{Nature Energy} \bibinfo{volume}{4}
+  (\bibinfo{year}{2019}) \bibinfo{pages}{383--391}.
+  \DOIprefix\doi{10.1038/s41560-019-0356-8}.
 %Type = Article
-\bibitem[{Sivak and Crooks(2012)}]{sivak2012thermodynamic}
-\bibinfo{author}{Sivak, D.A.}, \bibinfo{author}{Crooks, G.E.},
-  \bibinfo{year}{2012}.
-\newblock \bibinfo{title}{Thermodynamic metrics and optimal paths}.
-\newblock \bibinfo{journal}{Physical Review Letters} \bibinfo{volume}{108},
-  \bibinfo{pages}{190602}.
-%Type = Article
-\bibitem[{Song et~al.(2021)Song, Liu, Knehr, Kubal, Kim, Dees, Nelson and
-  Ahmed}]{song2021pathways}
-\bibinfo{author}{Song, J.}, \bibinfo{author}{Liu, Z.}, \bibinfo{author}{Knehr,
-  K.W.}, \bibinfo{author}{Kubal, J.J.}, \bibinfo{author}{Kim, H.K.},
-  \bibinfo{author}{Dees, D.W.}, \bibinfo{author}{Nelson, P.A.},
-  \bibinfo{author}{Ahmed, S.}, \bibinfo{year}{2021}.
-\newblock \bibinfo{title}{Pathways towards managing cost and degradation risk
-  of fast charging cells with electrical and thermal controls}.
-\newblock \bibinfo{journal}{Energy \& Environmental Science}
-  \bibinfo{volume}{14}, \bibinfo{pages}{6564--6573}.
-\newblock \DOIprefix\doi{10.1039/D1EE02286E}.
-%Type = Article
-\bibitem[{Sulzer et~al.(2021)Sulzer, Marquis, Timms, Robinson and
-  Chapman}]{sulzer2021pybamm}
-\bibinfo{author}{Sulzer, V.}, \bibinfo{author}{Marquis, S.G.},
-  \bibinfo{author}{Timms, R.}, \bibinfo{author}{Robinson, M.},
-  \bibinfo{author}{Chapman, S.J.}, \bibinfo{year}{2021}.
-\newblock \bibinfo{title}{Python battery mathematical modelling ({PyBaMM})}.
-\newblock \bibinfo{journal}{Journal of Open Research Software}
-  \bibinfo{volume}{9}, \bibinfo{pages}{14}.
+\bibitem[{Jiang et~al.(2022)Jiang, Berliner, Lai, Asinger, Zhao, Herring,
+  Bazant, and Braatz}]{jiang2022fast}
+\bibinfo{author}{B.~Jiang}, \bibinfo{author}{M.~D. Berliner},
+  \bibinfo{author}{K.~Lai}, \bibinfo{author}{P.~A. Asinger},
+  \bibinfo{author}{H.~Zhao}, \bibinfo{author}{P.~K. Herring},
+  \bibinfo{author}{M.~Z. Bazant}, \bibinfo{author}{R.~D. Braatz},
+\newblock \bibinfo{title}{Fast charging design for lithium-ion batteries via
+  {B}ayesian optimization},
+\newblock \bibinfo{journal}{Applied Energy} \bibinfo{volume}{307}
+  (\bibinfo{year}{2022}) \bibinfo{pages}{118244}.
+  \DOIprefix\doi{10.1016/j.apenergy.2021.118244}.
 %Type = Inproceedings
-\bibitem[{{The mathlib Community}(2020)}]{mathlib2020}
-\bibinfo{author}{{The mathlib Community}}, \bibinfo{year}{2020}.
-\newblock \bibinfo{title}{The {L}ean mathematical library}, in:
-  \bibinfo{booktitle}{Proceedings of the 9th ACM SIGPLAN International
-  Conference on Certified Programs and Proofs (CPP 2020)}, pp.
-  \bibinfo{pages}{367--381}.
+\bibitem[{Park et~al.(2020)Park, Lee, Ahn, Tomlin, and Moura}]{park2020optimal}
+\bibinfo{author}{S.~Park}, \bibinfo{author}{D.~Lee}, \bibinfo{author}{H.~J.
+  Ahn}, \bibinfo{author}{C.~J. Tomlin}, \bibinfo{author}{S.~J. Moura},
+\newblock \bibinfo{title}{Optimal control of battery fast charging based-on
+  {Pontryagin's} minimum principle},
+\newblock in: \bibinfo{booktitle}{59th IEEE Conference on Decision and Control
+  (CDC)}, \bibinfo{year}{2020}, pp. \bibinfo{pages}{3506--3513}.
+  \DOIprefix\doi{10.1109/CDC42340.2020.9304409}.
+%Type = Misc
+\bibitem[{Drummond et~al.(2023)Drummond, Courtier, Howey, Couto, and
+  Guiver}]{drummond2023constrained}
+\bibinfo{author}{R.~Drummond}, \bibinfo{author}{N.~E. Courtier},
+  \bibinfo{author}{D.~A. Howey}, \bibinfo{author}{L.~D. Couto},
+  \bibinfo{author}{C.~Guiver}, \bibinfo{title}{Constrained optimal control of
+  monotone systems with applications to battery fast-charging},
+  \bibinfo{year}{2023}. \href{http://arxiv.org/abs/2301.07461}{{\tt
+  arXiv:2301.07461}}.
+%Type = Misc
+\bibitem[{Shi et~al.(2025)Shi, Sass, Wu, Kim, Ma, Shin, Findeisen, and
+  Braatz}]{shi2025bangride}
+\bibinfo{author}{S.~Shi}, \bibinfo{author}{J.~Sass}, \bibinfo{author}{J.~Wu},
+  \bibinfo{author}{M.~Kim}, \bibinfo{author}{Y.~Ma}, \bibinfo{author}{S.~Shin},
+  \bibinfo{author}{R.~Findeisen}, \bibinfo{author}{R.~D. Braatz},
+  \bibinfo{title}{Bang-ride optimal control: Monotonicity, external positivity,
+  and fast battery charging}, \bibinfo{year}{2025}.
+  \href{http://arxiv.org/abs/2508.09010}{{\tt arXiv:2508.09010}}.
+%Type = Misc
+\bibitem[{Mannattil and Mahadevan(2026)}]{mannattil2026diffusion}
+\bibinfo{author}{M.~Mannattil}, \bibinfo{author}{L.~Mahadevan},
+  \bibinfo{title}{Optimizing diffusion-limited transport, with applications to
+  electrochemical systems}, \bibinfo{year}{2026}.
+  \href{http://arxiv.org/abs/2609.00849}{{\tt arXiv:2609.00849}}.
 %Type = Article
-\bibitem[{Zhu et~al.(2025)Zhu, O'Boyle, Plateau, Kimball, Landers and
+\bibitem[{Song et~al.(2021)Song, Liu, Knehr, Kubal, Kim, Dees, Nelson, and
+  Ahmed}]{song2021pathways}
+\bibinfo{author}{J.~Song}, \bibinfo{author}{Z.~Liu}, \bibinfo{author}{K.~W.
+  Knehr}, \bibinfo{author}{J.~J. Kubal}, \bibinfo{author}{H.~K. Kim},
+  \bibinfo{author}{D.~W. Dees}, \bibinfo{author}{P.~A. Nelson},
+  \bibinfo{author}{S.~Ahmed},
+\newblock \bibinfo{title}{Pathways towards managing cost and degradation risk
+  of fast charging cells with electrical and thermal controls},
+\newblock \bibinfo{journal}{Energy \& Environmental Science}
+  \bibinfo{volume}{14} (\bibinfo{year}{2021}) \bibinfo{pages}{6564--6573}.
+  \DOIprefix\doi{10.1039/D1EE02286E}.
+%Type = Article
+\bibitem[{Zhu et~al.(2025)Zhu, O'Boyle, Plateau, Kimball, Landers, and
   Park}]{zhu2025extreme}
-\bibinfo{author}{Zhu, Y.}, \bibinfo{author}{O'Boyle, K.},
-  \bibinfo{author}{Plateau, T.}, \bibinfo{author}{Kimball, J.},
-  \bibinfo{author}{Landers, R.}, \bibinfo{author}{Park, J.},
-  \bibinfo{year}{2025}.
+\bibinfo{author}{Y.~Zhu}, \bibinfo{author}{K.~O'Boyle},
+  \bibinfo{author}{T.~Plateau}, \bibinfo{author}{J.~Kimball},
+  \bibinfo{author}{R.~Landers}, \bibinfo{author}{J.~Park},
 \newblock \bibinfo{title}{Extreme fast charging algorithm for lithium-ion
   batteries with precision lithium plating regulation for degradation
-  reduction}.
-\newblock \bibinfo{journal}{Energy} \bibinfo{volume}{322},
-  \bibinfo{pages}{135553}.
-\newblock \DOIprefix\doi{10.1016/j.energy.2025.135553}.
+  reduction},
+\newblock \bibinfo{journal}{Energy} \bibinfo{volume}{322}
+  (\bibinfo{year}{2025}) \bibinfo{pages}{135553}.
+  \DOIprefix\doi{10.1016/j.energy.2025.135553}.
+%Type = Article
+\bibitem[{Salamon and Berry(1983)}]{salamon1983thermodynamic}
+\bibinfo{author}{P.~Salamon}, \bibinfo{author}{R.~S. Berry},
+\newblock \bibinfo{title}{Thermodynamic length and dissipated availability},
+\newblock \bibinfo{journal}{Physical Review Letters} \bibinfo{volume}{51}
+  (\bibinfo{year}{1983}) \bibinfo{pages}{1127--1130}.
+  \DOIprefix\doi{10.1103/PhysRevLett.51.1127}.
+%Type = Article
+\bibitem[{Sivak and Crooks(2012)}]{sivak2012thermodynamic}
+\bibinfo{author}{D.~A. Sivak}, \bibinfo{author}{G.~E. Crooks},
+\newblock \bibinfo{title}{Thermodynamic metrics and optimal paths},
+\newblock \bibinfo{journal}{Physical Review Letters} \bibinfo{volume}{108}
+  (\bibinfo{year}{2012}) \bibinfo{pages}{190602}.
+  \DOIprefix\doi{10.1103/PhysRevLett.108.190602}.
+%Type = Inproceedings
+\bibitem[{de~Moura and Ullrich(2021)}]{moura2021lean4}
+\bibinfo{author}{L.~de~Moura}, \bibinfo{author}{S.~Ullrich},
+\newblock \bibinfo{title}{The {L}ean 4 theorem prover and programming
+  language},
+\newblock in: \bibinfo{booktitle}{Automated Deduction -- CADE 28}, volume
+  \bibinfo{volume}{12699} of \textit{\bibinfo{series}{Lecture Notes in Computer
+  Science}}, \bibinfo{year}{2021}, pp. \bibinfo{pages}{625--635}.
+  \DOIprefix\doi{10.1007/978-3-030-79876-5_37}.
+%Type = Inproceedings
+\bibitem[{{The mathlib Community}(2020)}]{mathlib2020}
+\bibinfo{author}{{The mathlib Community}},
+\newblock \bibinfo{title}{The {L}ean mathematical library},
+\newblock in: \bibinfo{booktitle}{Proceedings of the 9th ACM SIGPLAN
+  International Conference on Certified Programs and Proofs (CPP 2020)},
+  \bibinfo{year}{2020}, pp. \bibinfo{pages}{367--381}.
+  \DOIprefix\doi{10.1145/3372885.3373824}.
+%Type = Article
+\bibitem[{Doyle et~al.(1993)Doyle, Fuller, and Newman}]{doyle1993modeling}
+\bibinfo{author}{M.~Doyle}, \bibinfo{author}{T.~F. Fuller},
+  \bibinfo{author}{J.~Newman},
+\newblock \bibinfo{title}{Modeling of galvanostatic charge and discharge of the
+  lithium/polymer/insertion cell},
+\newblock \bibinfo{journal}{Journal of The Electrochemical Society}
+  \bibinfo{volume}{140} (\bibinfo{year}{1993}) \bibinfo{pages}{1526--1533}.
+  \DOIprefix\doi{10.1149/1.2221597}.
+%Type = Article
+\bibitem[{Sulzer et~al.(2021)Sulzer, Marquis, Timms, Robinson, and
+  Chapman}]{sulzer2021pybamm}
+\bibinfo{author}{V.~Sulzer}, \bibinfo{author}{S.~G. Marquis},
+  \bibinfo{author}{R.~Timms}, \bibinfo{author}{M.~Robinson},
+  \bibinfo{author}{S.~J. Chapman},
+\newblock \bibinfo{title}{Python battery mathematical modelling ({PyBaMM})},
+\newblock \bibinfo{journal}{Journal of Open Research Software}
+  \bibinfo{volume}{9} (\bibinfo{year}{2021}) \bibinfo{pages}{14}.
+  \DOIprefix\doi{10.5334/jors.309}.
+%Type = Book
+\bibitem[{Hardy et~al.(1952)Hardy, Littlewood, and
+  P{\'o}lya}]{hardy1952inequalities}
+\bibinfo{author}{G.~H. Hardy}, \bibinfo{author}{J.~E. Littlewood},
+  \bibinfo{author}{G.~P{\'o}lya}, \bibinfo{title}{Inequalities},
+  \bibinfo{edition}{2} ed., \bibinfo{publisher}{Cambridge University Press},
+  \bibinfo{year}{1952}.
+%Type = Book
+\bibitem[{Boyd and Vandenberghe(2004)}]{boyd2004convex}
+\bibinfo{author}{S.~Boyd}, \bibinfo{author}{L.~Vandenberghe},
+  \bibinfo{title}{Convex Optimization}, \bibinfo{publisher}{Cambridge
+  University Press}, \bibinfo{year}{2004}.
+  \DOIprefix\doi{10.1017/CBO9780511804441}.
+%Type = Book
+\bibitem[{Cover and Thomas(2006)}]{cover2006elements}
+\bibinfo{author}{T.~M. Cover}, \bibinfo{author}{J.~A. Thomas},
+  \bibinfo{title}{Elements of Information Theory}, \bibinfo{edition}{2} ed.,
+  \bibinfo{publisher}{Wiley}, \bibinfo{year}{2006}.
+  \DOIprefix\doi{10.1002/047174882X}.
+%Type = Book
+\bibitem[{Rasmussen and Williams(2006)}]{rasmussen2006gaussian}
+\bibinfo{author}{C.~E. Rasmussen}, \bibinfo{author}{C.~K.~I. Williams},
+  \bibinfo{title}{Gaussian Processes for Machine Learning},
+  \bibinfo{publisher}{MIT Press}, \bibinfo{year}{2006}.
+  \DOIprefix\doi{10.7551/mitpress/3206.001.0001}.
+%Type = Article
+\bibitem[{Frazier et~al.(2009)Frazier, Powell, and
+  Dayanik}]{frazier2009knowledge}
+\bibinfo{author}{P.~Frazier}, \bibinfo{author}{W.~Powell},
+  \bibinfo{author}{S.~Dayanik},
+\newblock \bibinfo{title}{The knowledge-gradient policy for correlated normal
+  beliefs},
+\newblock \bibinfo{journal}{INFORMS Journal on Computing} \bibinfo{volume}{21}
+  (\bibinfo{year}{2009}) \bibinfo{pages}{599--613}.
+  \DOIprefix\doi{10.1287/ijoc.1080.0314}.
+%Type = Article
+\bibitem[{Russo et~al.(2018)Russo, Van~Roy, Kazerouni, Osband, and
+  Wen}]{russo2018tutorial}
+\bibinfo{author}{D.~J. Russo}, \bibinfo{author}{B.~Van~Roy},
+  \bibinfo{author}{A.~Kazerouni}, \bibinfo{author}{I.~Osband},
+  \bibinfo{author}{Z.~Wen},
+\newblock \bibinfo{title}{A tutorial on {T}hompson sampling},
+\newblock \bibinfo{journal}{Foundations and Trends in Machine Learning}
+  \bibinfo{volume}{11} (\bibinfo{year}{2018}) \bibinfo{pages}{1--96}.
+  \DOIprefix\doi{10.1561/2200000070}.
+%Type = Article
+\bibitem[{Hartl et~al.(1995)Hartl, Sethi, and Vickson}]{hartl1995survey}
+\bibinfo{author}{R.~F. Hartl}, \bibinfo{author}{S.~P. Sethi},
+  \bibinfo{author}{R.~G. Vickson},
+\newblock \bibinfo{title}{A survey of the maximum principles for optimal
+  control problems with state constraints},
+\newblock \bibinfo{journal}{SIAM Review} \bibinfo{volume}{37}
+  (\bibinfo{year}{1995}) \bibinfo{pages}{181--218}.
+  \DOIprefix\doi{10.1137/1037043}.
+%Type = Article
+\bibitem[{Jones et~al.(1998)Jones, Schonlau, and Welch}]{jones1998efficient}
+\bibinfo{author}{D.~R. Jones}, \bibinfo{author}{M.~Schonlau},
+  \bibinfo{author}{W.~J. Welch},
+\newblock \bibinfo{title}{Efficient global optimization of expensive black-box
+  functions},
+\newblock \bibinfo{journal}{Journal of Global Optimization}
+  \bibinfo{volume}{13} (\bibinfo{year}{1998}) \bibinfo{pages}{455--492}.
+  \DOIprefix\doi{10.1023/A:1008306431147}.
+%Type = Article
+\bibitem[{Chen et~al.(2020)Chen, Brosa~Planella, O'Regan, Gastol, Widanage, and
+  Kendrick}]{chen2020development}
+\bibinfo{author}{C.-H. Chen}, \bibinfo{author}{F.~Brosa~Planella},
+  \bibinfo{author}{K.~O'Regan}, \bibinfo{author}{D.~Gastol},
+  \bibinfo{author}{W.~D. Widanage}, \bibinfo{author}{E.~Kendrick},
+\newblock \bibinfo{title}{Development of experimental techniques for
+  parameterization of multi-scale lithium-ion battery models},
+\newblock \bibinfo{journal}{Journal of The Electrochemical Society}
+  \bibinfo{volume}{167} (\bibinfo{year}{2020}) \bibinfo{pages}{080534}.
+  \DOIprefix\doi{10.1149/1945-7111/ab9050}.
 
 \end{thebibliography}

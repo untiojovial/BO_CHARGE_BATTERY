@@ -1,10 +1,19 @@
-\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Submission version (double spacing, line numbers). preprint.tex builds the single-spaced version.
+\providecommand{\SubmissionMode}{1}
+\ifnum\SubmissionMode=1
+\documentclass[preprint,review,12pt,number,sort&compress]{elsarticle}
+\else
+\documentclass[preprint,12pt,number,sort&compress]{elsarticle}
+\fi
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{siunitx}
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{lineno}
+\ifnum\SubmissionMode=1 \linenumbers \fi
 \input{generated/macros.tex}
 \makeatletter\newcommand{\inputtable}[1]{\@@input #1 }\makeatother
 
@@ -34,6 +43,30 @@ Fast-charging protocols are usually optimized as black boxes over a few current 
 lithium-ion battery \sep fast charging \sep optimal control \sep Bayesian optimization \sep lithium plating \sep formal verification
 \end{keyword}
 \end{frontmatter}
+
+\section*{Nomenclature}
+\begingroup\linespread{1}\small\selectfont
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.13\linewidth}>{\raggedright\arraybackslash}X>{\raggedright}p{0.13\linewidth}>{\raggedright\arraybackslash}X@{}}
+\multicolumn{4}{@{}l}{\textit{Symbols}}\\
+$q$ & normalized state of charge & $\tau$ & charging time \\
+$I$, $I_k$ & current (C-rate), in SOC cell $k$ & $\tau_{\min}$ & time of CC-CV at the maximum rate \\
+$s=1/I$ & time per unit charge & $T(s)$ & duration of protocol $s$ \\
+$h_k$ & width of SOC cell $k$ & $D(s)$ & damage of one charge \\
+$a(q)$, $a_k$ & damage density & $D^\star(\tau)$ & minimum damage in time $\tau$ \\
+$p$ & exponent of the current & $\Lambda$ & thermodynamic length, $\int a^{1/p}dq$ \\
+$u_k$, $m_k$ & current limit, $m_k=1/u_k$ & $c$ & water-filling level \\
+$\lambda$ & price of time, $-dD^\star/d\tau$ & $\beta$ & rate-independent damage \\
+$b_k$ & current-independent damage in cell $k$ & $F_k(p)$ & trace feature $\int|I|^p dt$ in cell $k$ \\
+$V$, $V_{\max}$ & terminal voltage, its limit & $C_1$--$C_4$ & C-rates of the four SOC windows, \cref{sec:phase3} \\
+$L$ & cycle life & $\rho$ & Spearman rank correlation \\[3pt]
+\multicolumn{4}{@{}l}{\textit{Abbreviations}}\\
+BO & Bayesian optimization & GP & Gaussian process \\
+CC-CV & constant current, constant voltage & SEI & solid-electrolyte interphase \\
+CV & constant voltage & SOC & state of charge \\
+DFN & Doyle--Fuller--Newman model & WF-CV & water-filling with CV phase \\
+ARD & automatic relevance determination & CMA-ES & covariance matrix adaptation evolution strategy \\
+\end{tabularx}
+\endgroup
 
 \section{Introduction}
 
@@ -133,13 +166,13 @@ The author declares no known competing financial interests or personal relations
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-\section*{Data and code availability}
+\section*{Data availability}
 Code, results, the frozen protocols of the phase-2 and phase-3 tests with their SHA-256 hashes, the post hoc analysis and the Lean proofs are available at \url{https://github.com/untiojovial/BO_CHARGE_BATTERY}. The cell data of \citet{attia2020closed} are not redistributed; the code downloads them from the authors' public repository at a fixed commit and checks their hashes.
 
-\section*{Declaration of generative AI use}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 \input{sections/ai_statement.tex}
 
-\bibliographystyle{elsarticle-harv}
+\bibliographystyle{elsarticle-num-names}
 \bibliography{references}
 
 \end{document}

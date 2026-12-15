@@ -42,7 +42,7 @@ PYTHONPATH=. python3 -m fase2.report
 bash fase3/run_test.sh                                       # fase 3 (descarga los datos de Attia a data/external/; ~6 h con 4 núcleos)
 OMP_NUM_THREADS=1 PYTHONPATH=. python3 -m fase3.cycles_matched --out results/fase3/cycles_matched.json   # post hoc
 python3 paper/make_macros.py && PYTHONPATH=. python3 paper/make_figures.py && python3 paper/check_numbers.py
-cd paper && latexmk -pdf main.tex && cd ..
+bash paper/make_submission.sh                                # manuscrito, preprint y paquete de envío
 cd formal && lake build                                      # Lean 4.19.0 + Mathlib v4.19.0
 ```
 
@@ -70,4 +70,8 @@ cd formal && lake build                                      # Lean 4.19.0 + Mat
 
 ## Estado
 
-Manuscrito completo en [`paper/main.pdf`](paper/main.pdf) (formato *Applied Energy*). No se ha enviado: antes, el autor debe resolver los puntos bloqueantes de [`REVISION.md`](REVISION.md) (correo y afiliación, declaración de IA, revista, licencia, fusionar esta rama en `main`, búsqueda de prioridad).
+Manuscrito listo para *Applied Energy* (Q1): [`paper/submission/manuscript.pdf`](paper/submission/manuscript.pdf), con la versión a un espacio en [`preprint.pdf`](paper/submission/preprint.pdf) y el paquete de envío en [`paper/submission/`](paper/submission/README.md). No se ha enviado. Antes, el autor debe añadir su correo y afiliación, revisar la declaración de IA y repetir la búsqueda de prioridad ([`REVISION.md`](REVISION.md)).
+
+## Licencia
+
+Código, resultados y pruebas en Lean: [MIT](LICENSE). Los datos de Attia *et al.* (2020) no se redistribuyen: `fase3/attia.py` los descarga de su repositorio público, fijado a un commit, y comprueba sus hashes.
