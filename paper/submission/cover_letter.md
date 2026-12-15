@@ -14,7 +14,7 @@ The results are reported in full, including deviations and failed hypotheses: ad
 
 The work fits the scope of *Applied Energy* as a contribution to the operation of electrochemical energy storage: it gives charger designers a closed-form protocol, a certified limit on what any protocol can achieve, and a data-efficient way to calibrate both on a given cell, and it builds on the Bayesian-optimization approach to fast charging published in this journal by Jiang et al. (2022).
 
-All code, results, frozen protocols and proofs are publicly available under the MIT licence. The manuscript has not been published and is not under consideration elsewhere. The author used an AI assistant during the work, as declared in the manuscript.
+All code, results, frozen protocols and proofs are publicly available under the MIT licence. The manuscript has not been published and is not under consideration elsewhere; a preprint is being posted on arXiv, as Elsevier's sharing policy allows. The author used an AI assistant during the work, as declared in the manuscript.
 
 Sincerely,
 

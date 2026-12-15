@@ -24,6 +24,8 @@
 \newtheorem{remark}{Remark}
 \newcommand{\Lam}{\Lambda}
 \DeclareMathOperator*{\argmin}{arg\,min}
+% link to a file of the public repository (resolves on arXiv and in the journal PDF)
+\newcommand{\repo}[1]{\href{https://github.com/untiojovial/BO_CHARGE_BATTERY/blob/main/#1}{\nolinkurl{#1}}}
 
 \journal{Applied Energy}
 
@@ -126,7 +128,7 @@ $D^\star(\tau)$ is convex and decreasing with $dD^\star/d\tau=-\lambda(\tau)=-(p
 Convexity follows from convexity of $D$ and linearity of the constraint, the derivative from the envelope theorem. The multiplier $\lambda$ is the price of time: the damage saved by allowing one more unit of charging time. Since $T(c)$ is piecewise linear in $c$ with breakpoints $m_k/a_k^{1/p}$, the level is found exactly in $O(n\log n)$ time, as in classical water-filling \citep{boyd2004convex,cover2006elements}.
 
 \subsection{Formal verification}
-Propositions~\ref{prop:holder} and \ref{prop:waterfill} (the inequality, the attainment of the bound and the optimality of \eqref{eq:waterfill} among all feasible protocols with the same duration) are proved in Lean~4.19 with Mathlib (\texttt{formal/GeoCharge.lean}). The proof of \cref{prop:waterfill} is factored into an abstract lemma (tangent inequalities plus slope conditions imply optimality, for any separable cost) and a power-law instance that derives the tangent inequality of $s^{1-p}$ from weighted AM--GM. The development contains no \texttt{sorry} and depends only on the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+Propositions~\ref{prop:holder} and \ref{prop:waterfill} (the inequality, the attainment of the bound and the optimality of \eqref{eq:waterfill} among all feasible protocols with the same duration) are proved in Lean~4.19 with Mathlib (\repo{formal/GeoCharge.lean}). The proof of \cref{prop:waterfill} is factored into an abstract lemma (tangent inequalities plus slope conditions imply optimality, for any separable cost) and a power-law instance that derives the tangent inequality of $s^{1-p}$ from weighted AM--GM. The development contains no \texttt{sorry} and depends only on the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 
 \section{Learning the damage density}\label{sec:learning}
 
@@ -146,7 +148,7 @@ It is a minimum of linear functions. Two consequences follow. (i) The knowledge 
 
 \section{The voltage limit as a state constraint}\label{sec:voltage}
 
-If the terminal voltage depends only on $(q,I)$ and increases with $I$, $V\le V_{\max}$ is a current limit $u(q)$ and \cref{prop:waterfill} applies exactly. In a real cell $V=g(q,x,I)$ depends on internal states $x$ (diffusion, double layers) with $\dot x=f(x,I)$, and $V\le V_{\max}$ is a mixed state--control constraint. Under regularity ($\partial g/\partial I>0$), Pontryagin's principle splits optimal trajectories into boundary arcs, on which $g=V_{\max}$ fixes the current (a constant-voltage phase), and interior arcs \citep{hartl1995survey}. Because the damage rate does not depend on $x$, ignoring the costates of $x$ (which only anticipate the boundary) recovers the iso-damage condition on interior arcs. We call \emph{WF--CV} the resulting myopic projection: plan $I_k=x\,a_k^{-1/p}$ and hold $V_{\max}$ whenever it is reached until the end of the SOC cell, so that the applied current is approximately $\min\{I_{\rm plan}(q),I_{\rm CV}(t)\}$. The scale $x$ is matched to the time budget by bisection on time-only charges, which cost one charge each rather than a lifetime test.
+If the terminal voltage depends only on $(q,I)$ and increases with $I$, $V\le V_{\max}$ is a current limit $u(q)$ and \cref{prop:waterfill} applies exactly. In a real cell $V=g(q,x,I)$ depends on internal states $x$ (diffusion, double layers) with $\dot x=f(x,I)$, and $V\le V_{\max}$ is a mixed state--control constraint. Under regularity ($\partial g/\partial I>0$), Pontryagin's principle splits optimal trajectories into boundary arcs, on which $g=V_{\max}$ fixes the current (a constant-voltage phase), and interior arcs \citep{hartl1995survey}. Because in the model of \cref{sec:theory} the damage rate does not depend on $x$, ignoring the costates of $x$ (which only anticipate the boundary) recovers the iso-damage condition on interior arcs. We call \emph{WF--CV} the resulting myopic projection: plan $I_k=x\,a_k^{-1/p}$ and hold $V_{\max}$ whenever it is reached until the end of the SOC cell, so that the applied current is approximately $\min\{I_{\rm plan}(q),I_{\rm CV}(t)\}$. The scale $x$ is matched to the time budget by bisection on time-only charges, which cost one charge each rather than a lifetime test.
 
 \section{Experiments}\label{sec:experiments}
 \input{sections/experiments.tex}

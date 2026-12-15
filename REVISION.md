@@ -11,7 +11,7 @@
 5. **Bibliografía.** Hecho: las 28 referencias se cotejaron con Crossref (DOI) y con arXiv, y se añadieron DOI a todas las publicadas. Se corrigieron: el autor que faltaba en Shi *et al.* 2025 (Rolf Findeisen), los nombres de Nnorom *et al.* 2026 (sin «Jr.», «Mehmet Giray Ogut») y los números de fascículo. La referencia de Hardy, Littlewood y Pólya (1952, 2.ª ed.) se comprobó por su reseña; no tiene DOI.
 6. **Prioridad.** La búsqueda de antecedentes fue limitada (buscador web). Hay que repetirla en Google Scholar e IEEE Xplore con: «state of charge domain» charging optimization, «charging profile» Hölder, «thermodynamic length» battery, «iso-damage» / «constant degradation rate» charging. El cambio al dominio del SOC es sencillo; puede que alguien lo haya usado sin llamarlo así.
 7. **Licencia.** Hecho: MIT (`LICENSE`), también declarada en `CITATION.cff`. Los datos de Attia *et al.* no se redistribuyen: `fase3/attia.py` los descarga de su repositorio, fijado a un commit y comprobado con SHA-256, en `data/external/`, que está en `.gitignore`.
-8. **Preprint.** Si quieres fijar la prioridad antes de la revisión, sube el PDF a arXiv (physics.app-ph o eess.SY) al enviarlo a la revista.
+8. **Preprint.** El paquete de arXiv está listo (`paper/submission/arxiv_source.zip`, probado sin BibTeX como lo compila arXiv). Los pasos, incluido el aval que arXiv puede pedir la primera vez, están en `paper/submission/ARXIV.md`.
 
 
 ## B. Debilidades científicas y cómo las trata el manuscrito

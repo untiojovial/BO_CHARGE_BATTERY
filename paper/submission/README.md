@@ -10,7 +10,8 @@ Applied Energy es Q1 (SJR 2,86; factor de impacto ≈ 11–12 según la fuente).
 | `graphical_abstract.png` | *Graphical abstract* (2679 × 1056 px; mínimo 1328 × 531): recomendado, no obligatorio |
 | `cover_letter.md` | Carta al editor (pegarla en el campo o exportarla a PDF) |
 | `suggested_reviewers.md` | Revisores sugeridos (opcional; verificar antes) |
-| `preprint.pdf` | Versión a un espacio para arXiv, si decides subirla |
+| `preprint.pdf` | Versión a un espacio para arXiv |
+| `arxiv_source.zip`, `arxiv_metadata.txt`, `ARXIV.md` | Paquete de arXiv y guía paso a paso |
 
 ## Comprobado frente a la guía para autores
 
@@ -26,4 +27,4 @@ Applied Energy es Q1 (SJR 2,86; factor de impacto ≈ 11–12 según la fuente).
 1. Añadir correo y afiliación en `paper/main.tex` (`\author`, `\address`, `\ead`) y regenerar.
 2. Leer y aceptar la declaración de IA (`paper/sections/ai_statement.tex`).
 3. Crear la cuenta en Editorial Manager y enviar; el sistema pide además confirmar originalidad y conflictos.
-4. Opcional: subir `preprint.pdf` a arXiv (physics.app-ph o eess.SY) el mismo día del envío.
+4. Subir el preprint a arXiv el mismo día del envío o al siguiente, siguiendo [`ARXIV.md`](ARXIV.md).

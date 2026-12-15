@@ -44,7 +44,7 @@ def synthetic():
     put("SynMsboLo", min(msbo)); put("SynMsboHi", max(msbo))
     put("SynOracleLo", min(oracle)); put("SynOracleHi", max(oracle))
     put("SynWinLo", min(wins), "{:.0f}"); put("SynWinHi", max(wins), "{:.0f}")
-    put("SynPmax", max(pvals), "{:.0e}")
+    put("SynPmax", "\\num{%.0e}" % max(pvals))
     # Table rows: median (mean) per method.
     keys = ["geo-kg", "geo-ts", "ms-bo", "ms-rand", "uniform-slack", "oracle-4step"]
     lines = []

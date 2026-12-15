@@ -1,0 +1,23 @@
+TITLE
+Fast charging as water-filling: closed-form optimal current profiles, a certified time-damage bound, and Bayesian learning of the damage density
+
+AUTHORS
+Eduardo P\'erez Gonz\'alez
+
+ABSTRACT (1782 characters; arXiv limit 1920)
+Fast-charging protocols are usually optimized as black boxes over a few current steps. We show that, when the degradation rate is $a(q) |I|^p$ with state of charge $q$, current $I$ and $p>1$, writing the protocol as time per unit charge $s(q)=1/I(q)$ turns minimum-damage charging in fixed time into a separable convex program. Its solution is a water-filling profile, the smaller of the physical current limit and an iso-damage current proportional to $a(q)^{-1/p}$, and no protocol of duration $\tau$ does better than $\Lambda^p/\tau^{p-1}$, with $\Lambda=\int a^{1/p} dq$ a thermodynamic length, both machine-checked in Lean 4. Because damage is linear in $a$, a Gaussian-process prior on $a(q)$ turns Bayesian optimization over protocols into learning one curve. In a Doyle-Fuller-Newman model with lithium plating and SEI growth, under a preregistered, code-frozen protocol, the iso-damage profile with a constant-voltage phase reduced the damage of a time-matched CC-CV charge in 5 of 6 preregistered comparisons, and with ten damage measurements the learned model beat three Bayesian-optimization baselines in all 16 runs each, including one searching a smooth family that contains the optimal shapes. On public data of 185 commercial cells, the fitted model ranked nine validation protocols by observed life with Spearman $\rho=0.90$, and its closed-form optimum is close to the empirically best protocol. Some preregistered hypotheses failed: additivity at 10$^\circ$C, per-cell exponents, and transfer from one charge to cycle life without re-matching currents to the charging time as the cell ages. Matched in time, shape changed the damage by a few per cent, or by up to 13.4% when plating depended more steeply on overpotential, and temperature changed it several-fold.
+
+COMMENTS
+25 pages, 7 figures. Submitted to Applied Energy. Code, data, frozen protocols and Lean 4 proofs: https://github.com/untiojovial/BO_CHARGE_BATTERY
+
+PRIMARY CATEGORY
+eess.SY (Systems and Control)
+
+CROSS-LISTS
+math.OC (Optimization and Control); physics.app-ph (Applied Physics); cs.LG (Machine Learning)
+
+MSC CLASS
+49K15, 90C25, 62F15
+
+LICENSE
+arXiv.org perpetual, non-exclusive license (keeps the copyright with you; compatible with a later transfer to Elsevier)

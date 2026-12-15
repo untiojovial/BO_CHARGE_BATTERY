@@ -110,7 +110,7 @@
  "SynOracleHi": "1.4",
  "SynWinLo": "67",
  "SynWinHi": "93",
- "SynPmax": "2e-03",
+ "SynPmax": "\\num{2e-03}",
  "PilotAddErr": "3.5",
  "PilotAddMax": "9.2",
  "PilotAddN": "36",

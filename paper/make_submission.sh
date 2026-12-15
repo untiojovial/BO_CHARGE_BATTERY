@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Applied Energy submission package in paper/submission/:
-#   manuscript.pdf (double spaced, line numbers), preprint.pdf (single spaced, for arXiv),
+#   manuscript.pdf (double spaced, line numbers), preprint.pdf (single spaced, for arXiv), arxiv_source.zip,
+#   arxiv_metadata.txt,
 #   latex_source.zip (flat sources the Elsevier system compiles), graphical_abstract.png.
 # Run from the repository root: bash paper/make_submission.sh
 set -euo pipefail
@@ -16,3 +17,4 @@ rm -f submission/latex_source.zip
 zip -q -r submission/latex_source.zip main.tex main.bbl references.bib sections generated/macros.tex generated/table_structure.tex generated/table_synthetic.tex \
     $(grep -ho 'figures/[a-z_]*\.pdf' main.tex sections/*.tex | sort -u)
 echo "submission package in paper/submission/"; ls -la submission
+cd .. && python3 paper/make_arxiv.py > /dev/null && echo "arXiv package: paper/submission/arxiv_source.zip"
