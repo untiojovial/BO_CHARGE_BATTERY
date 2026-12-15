@@ -358,7 +358,7 @@ def phase3():
         put("CycN", len(cyc), "{:d}")
         put("CycTau", float(np.nanmean(taus)), "{:.2f}")
         put("CycVerdict", "held" if np.nanmean(taus) >= 0.5 else "failed")
-        put("CycLifeLo", min(life), "{:.1f}"); put("CycLifeHi", max(life), "{:.1f}")
+        put("CycShortLo", max(0.0, -max(life)), "{:.1f}"); put("CycShortHi", -min(life), "{:.1f}")
         put("CycDriftCCLo", min(drift_cc), "{:.0f}"); put("CycDriftCCHi", max(drift_cc), "{:.0f}")
         put("CycDriftWFLo", min(drift_wf), "{:.0f}"); put("CycDriftWFHi", max(drift_wf), "{:.0f}")
         put("CycSlowLo", min(tmean), "{:.1f}"); put("CycSlowHi", max(tmean), "{:.1f}")
@@ -386,7 +386,11 @@ PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "S
            "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges", "LoopBOMax",
            "LoopGapObsMed", "LoopGapObsMax", "LoopCILo", "LoopCIHi", "LoopGapStructMed", "LoopGapStructMax",
            "ThermRtwo", "ThermFloorCells", "ThermCells", "ThermWFComplete", "ThermN", "ThermBestLo",
-           "ThermBestHi", "ThermDecLo", "ThermDecHi", "ThermTimeRise", "ThermTmaxLo", "ThermTmaxHi"]
+           "ThermBestHi", "ThermDecLo", "ThermDecHi", "ThermTimeRise", "ThermTmaxLo", "ThermTmaxHi",
+           "FineEvals", "FineGainHi", "FineGainLo", "FineN", "FineOK", "FineRuns", "FineVerdict", "FineWFHi",
+           "FineWFLo", "MatAll", "MatGainHi", "MatGainLo", "MatWins", "MatN", "MatIncomplete"] + [
+           f"Var{v}{k}" for v in ("Slow", "Steep") for k in ("BestHi", "BestLo", "N", "Verdict", "WFHi",
+                                                             "WFLo", "Wins", "RtwoLo", "P", "Complete", "All")]
 
 
 def main():
