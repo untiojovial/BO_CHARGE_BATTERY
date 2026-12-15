@@ -1,5 +1,5 @@
-- Minimum-damage charging in fixed time is convex in the state-of-charge domain
-- Optimal current: the smaller of the physical limit and an iso-damage current
-- Thermodynamic-length lower bound on damage, machine-checked in Lean 4
-- Preregistered DFN test: learning a(q) beat step-protocol BO in 16 of 16 runs
-- In a DFN model, protocol shape matters far less than time and temperature
+- In the state-of-charge domain, minimum-damage charging in fixed time is convex
+- Closed-form optimum and thermodynamic-length damage bound, machine-checked in Lean
+- Preregistered DFN tests: learning a(q) beat three BO baselines in 16 of 16 runs each
+- Fitted to 185 commercial cells, the closed-form optimum is close to the best protocol
+- At equal charging time, shape matters far less than time and temperature
