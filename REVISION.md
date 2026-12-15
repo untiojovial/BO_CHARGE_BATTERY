@@ -23,10 +23,15 @@
 | 6 | La comparación sintética la diseñó el mismo autor del método, y la BO de 4 escalones es un comparador mejorable (GP isótropo, EI). | Media | Se incluyen referencias con la ley verdadera (mejor 4 escalones). Un revisor puede pedir TuRBO, BO en más dimensiones o la estructura de Attia con predicción temprana. |
 | 7 | El ajuste al tiempo usa ~110 cargas solo de tiempo por ejecución de 2b, contadas como gratis. Una carga dura 20–60 min y también daña algo. | Media | El número se reporta. Hay que argumentar que es pequeño frente a un ensayo de vida, o sustituirlo por un modelo de tiempo. |
 | 8 | Lean cubre las proposiciones 1 y 2, no la 3 ni la 4 ni nada de la BO. | Baja | Dicho con precisión en el texto. |
-| 9 | 2b tiene 16 pares: poca potencia. | Baja | Prueba unilateral prerregistrada y tamaño de efecto reportado. |
+| 9 | 2b tiene 16 pares. | Baja | Ganó en 16 de 16 (p = 1,5·10⁻⁵), así que la potencia no es el problema; sí lo es que solo hay dos temperaturas, una celda y un parámetro de ruido (2 %). |
 | 10 | La congelación de la fase 2 la hizo el mismo agente que desarrolló, sin custodio independiente, y hubo una desviación tras ver resultados a 10 °C. | Media | La desviación está documentada con su motivo, el log del intento fallido se conserva y la regla corregida no depende de los resultados. Lo ideal sería que otra persona repita `fase2/run_test.sh`. |
+| 11 | En 2b, geocharge solo propone formas iso-daño, que en este modelo ya están cerca de la mejor. Parte de su ventaja sobre la BO viene de esa estructura, no solo de aprender mejor. | Media | Se dice en la discusión. Un revisor puede pedir una BO con la misma familia de formas (p. ej. BO sobre los parámetros de a(q)) para separar ambos efectos. |
+| 12 | H3 (aditividad < 5 %) falló a 10 °C (5,4 %). El modelo aditivo es aproximado justo donde el *plating* importa más. | Media | Se reporta como fallo en el resumen y en el texto. Aun así, el lazo cerrado funcionó a 10 °C porque el desplazamiento constante y los rasgos de traza absorben parte del sesgo. |
+| 13 | El exploratorio térmico (25 °C, modelo concentrado, cargador a 3C) no es confirmatorio. | Baja | Etiquetado como exploratorio en la figura y en el protocolo. |
 
 ## C. Comprobaciones hechas
+
+* Resultado de la fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16). Detalle en `results/fase2/RESULTADOS_FASE2.md`; el resumen del artículo da los cuatro.
 
 * Tests: `python -m pytest -q tests` (112).
 * Lean: `cd formal && lake build`, sin `sorry`; `#print axioms` muestra solo los tres estándar.
