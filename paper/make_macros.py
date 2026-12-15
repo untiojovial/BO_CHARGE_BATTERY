@@ -374,6 +374,10 @@ def phase3():
         put("MatN", len(mat), "{:d}")
         put("MatGainLo", min(gains), "{:.1f}"); put("MatGainHi", max(gains), "{:.1f}")
         put("MatWins", sum(g > 0 for g in gains), "{:d}"); put("MatAll", len(gains), "{:d}")
+        over = {st: max(100 * (max(r[f]["charge_min"]) / r["tau_min"] - 1) for r in mat if r["stretch"] == st
+                        for f in ("cccv", "wf_cv", "dec_cv", "best4_cv")) for st in {r["stretch"] for r in mat}}
+        put("MatOverLow", over[min(over)], "{:.0f}"); put("MatOverHigh", over[max(over)], "{:.1f}")
+        put("MatStretchLow", min(over), "{:.1f}"); put("MatStretchHigh", max(over), "{:.1f}")
         put("MatIncomplete", sum(r[f].get("incomplete_charges", 0) for r in mat
                                  for f in ("cccv", "wf_cv", "dec_cv", "best4_cv")), "{:d}")
 
@@ -388,7 +392,7 @@ PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "S
            "ThermRtwo", "ThermFloorCells", "ThermCells", "ThermWFComplete", "ThermN", "ThermBestLo",
            "ThermBestHi", "ThermDecLo", "ThermDecHi", "ThermTimeRise", "ThermTmaxLo", "ThermTmaxHi",
            "FineEvals", "FineGainHi", "FineGainLo", "FineN", "FineOK", "FineRuns", "FineVerdict", "FineWFHi",
-           "FineWFLo", "MatAll", "MatGainHi", "MatGainLo", "MatWins", "MatN", "MatIncomplete"] + [
+           "FineWFLo", "MatAll", "MatGainHi", "MatGainLo", "MatWins", "MatN", "MatIncomplete", "MatOverLow", "MatOverHigh", "MatStretchLow", "MatStretchHigh"] + [
            f"Var{v}{k}" for v in ("Slow", "Steep") for k in ("BestHi", "BestLo", "N", "Verdict", "WFHi",
                                                              "WFLo", "Wins", "RtwoLo", "P", "Complete", "All")]
 
