@@ -37,13 +37,19 @@ def _charge(cell, state, shape, x, start_soc=None):
     """One charge from ``state`` (or from a fresh cell at Q0) with rates x * shape."""
     dc0 = 0.0 if state is None else float(state["Discharge capacity [A.h]"].entries[-1])
     rates = np.float64(min(x, cell.max_rate)) if shape is None else np.minimum(x * shape, cell.max_rate)
-    steps = _charge_steps(cell, rates, dc0)
+    # charge and the 600 s rest in one experiment, as in fase3/cycles.py: a rest (or a discharge)
+    # started as a separate experiment from the end of a CV step can be rejected by PyBaMM as
+    # infeasible ("Event exceeded in initial conditions"), which leaves the cell at the top
+    steps = _charge_steps(cell, rates, dc0) + [pybamm.step.rest(600)]
     sim = pybamm.Simulation(cell.model, parameter_values=cell.pv, experiment=pybamm.Experiment(steps))
     sol = sim.solve(initial_soc=dfn.Q0) if state is None else sim.solve(starting_solution=state)
     t = sol["Time [s]"].entries
-    q_end = -(float(sol["Discharge capacity [A.h]"].entries[-1]) - dc0) / cell.capacity
+    t_start = 0.0 if state is None else float(state["Time [s]"].entries[-1])
+    charging = (t > t_start) & (sol["Current [A]"].entries < -1e-6)
+    t_h = float((t[charging].max() - t_start) / 3600.0) if charging.any() else 0.0
+    q_end = -(float(sol["Discharge capacity [A.h]"].entries.min()) - dc0) / cell.capacity
     complete = q_end >= (dfn.Q1 - dfn.Q0) - 1e-5
-    return sol, float((t[-1] - t[0]) / 3600.0), complete
+    return sol, t_h, complete
 
 
 def _matched_charge(cell, state, shape, x0, tau, tol=0.003, max_runs=8):
@@ -87,9 +93,6 @@ def cycle_matched(cell, shape, x0, tau, v_bottom):
         incomplete += int(not ok)
         times.append(t_h * 60)
         scales.append(x)
-        rest = pybamm.Simulation(cell.model, parameter_values=cell.pv,
-                                 experiment=pybamm.Experiment([pybamm.step.rest(600)]))
-        sol = rest.solve(starting_solution=sol.last_state)
         losses.append(_loss(sol))
         if losses[-1] >= loss_target:
             break
@@ -97,7 +100,11 @@ def cycle_matched(cell, shape, x0, tau, v_bottom):
                pybamm.step.voltage(v_bottom, duration=24 * 3600, termination=["C/20"]),
                pybamm.step.rest(600)]
         sim = pybamm.Simulation(cell.model, parameter_values=cell.pv, experiment=pybamm.Experiment(dis))
-        state = sim.solve(starting_solution=sol).last_state
+        dsol = sim.solve(starting_solution=sol)
+        dc_end = float(dsol["Discharge capacity [A.h]"].entries[-1])
+        if dc_end <= float(sol["Discharge capacity [A.h]"].entries[-1]) + 1e-3:
+            raise RuntimeError(f"discharge did not run: {dsol.termination}")
+        state = dsol.last_state
     losses = np.array(losses)
     if losses[-1] >= loss_target:
         k = int(np.argmax(losses >= loss_target))
