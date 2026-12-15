@@ -200,6 +200,44 @@ def fig_loop():
     plt.close(fig)
 
 
+def fig_attia():
+    path = Path("results/fase3/attia.json")
+    if not path.exists():
+        return
+    d = json.loads(path.read_text())
+    v = d["validation"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.8))
+    pred = np.array([r["pred_separable"] for r in v])
+    obs = np.array([r["obs_mean"] for r in v])
+    sd = np.array([r["obs_sd"] for r in v])
+    ax1.errorbar(pred, obs, yerr=sd, fmt="o", color=BLUE, ms=4, ecolor=GRID, elinewidth=2, capsize=0)
+    for r, x, y in zip(v, pred, obs):
+        if r["C"][0] >= 8.0 or r["C"][0] <= 3.6:
+            ax1.annotate("-".join(f"{c:g}" for c in r["C"]), (x, y), fontsize=6, color=MUTED,
+                         xytext=(4, -3), textcoords="offset points")
+    ax1.set_xlabel("predicted life (separable model, cycles)")
+    ax1.set_ylabel("observed life (mean ± SD, cycles)")
+    m = d["metrics"]["separable"]
+    ax1.set_title(f"(a) 9 validation protocols, Spearman {m['spearman']:.2f}", fontsize=9, loc="left")
+    windows = np.arange(4)
+    wf = np.array(d["waterfill"]["I"])
+    top = np.array([4.8, 5.2, 5.2, 0.2 / (1 / 6 - 0.2 / 4.8 - 0.4 / 5.2)])
+    cc = np.full(4, 4.8)
+    for k, (prof, label, color) in enumerate(((cc, "constant 4.8C", MUTED),
+                                              (top, "best of Attia et al.", ORANGE),
+                                              (wf, "water-filling of fitted model", BLUE))):
+        ax2.bar(windows + (k - 1) * 0.26, prof, width=0.26, color=color, label=label)
+    ax2.set_xticks(windows)
+    ax2.set_xticklabels(["0–20", "20–40", "40–60", "60–80"])
+    ax2.set_xlabel("SOC window (%)")
+    ax2.set_ylabel("C-rate")
+    ax2.set_ylim(0, 8.2)
+    ax2.legend(fontsize=7, loc="upper left", frameon=False)
+    ax2.set_title("(b) 0→80 % in 10 min", fontsize=9, loc="left")
+    fig.savefig(OUT / "attia.pdf")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fig_waterfill()
@@ -207,6 +245,7 @@ def main():
     fig_pilot()
     fig_structure()
     fig_loop()
+    fig_attia()
 
 
 if __name__ == "__main__":

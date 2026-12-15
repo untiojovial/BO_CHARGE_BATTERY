@@ -189,6 +189,10 @@ def loop():
         g = {r["method"]: r for r in rows if (r["temp_c"], r["stretch"], r["seed"]) == k}
         rand.append(100 * (g["ms-rand"]["rec_damage"] / g["geo-ts"]["rec_damage"] - 1))
     put("LoopRandMedRel", float(np.median(rand)))
+    # percentile bootstrap of the median paired relative difference (post hoc, descriptive)
+    boot = np.random.default_rng(0).choice(np.asarray(rel), (10000, len(rel)))
+    lo, hi = np.percentile(np.median(boot, axis=1), [2.5, 97.5])
+    put("LoopCILo", float(lo)); put("LoopCIHi", float(hi))
     put("LoopTimeCharges", int(np.median([r["time_charges"] for r in rows])), "{:d}")
     put("LoopBOMax", float(np.max(rel)))
     # geo-ts against the best true damage observed by any method in the same run
@@ -235,13 +239,49 @@ def thermal():
     put("ThermTmaxLo", min(tm), "{:.0f}"); put("ThermTmaxHi", max(tm), "{:.0f}")
 
 
+def attia():
+    """Phase 3d: the separable model on the public data of Attia et al. (2020)."""
+    path = Path("results/fase3/attia.json")
+    if not path.exists():
+        return
+    d = json.loads(path.read_text())
+    m = d["metrics"]
+    put("AttiaCells", d["n_train_cells"], "{:d}")
+    put("AttiaProtocols", d["n_train_protocols"], "{:d}")
+    put("AttiaP", d["separable_fit"]["p"], "{:.1f}")
+    put("AttiaRho", m["separable"]["spearman"], "{:.2f}")
+    put("AttiaPearson", m["separable"]["pearson"], "{:.2f}")
+    pp = m["separable"]["perm_p"]
+    put("AttiaPermP", pp, "{:.3f}")
+    for k, name in (("gp", "GP"), ("quad", "Quad"), ("attia", "CLO")):
+        put(f"AttiaRho{name}", m[k]["spearman"], "{:.2f}")
+        put(f"AttiaPearson{name}", m[k]["pearson"], "{:.2f}")
+    for k, name in (("separable", "Sep"), ("gp", "GP"), ("quad", "Quad")):
+        put(f"AttiaLopo{name}", m[k]["lopo_rmse_log"], "{:.3f}")
+    wf = d["waterfill"]
+    put("AttiaWF", "--".join(f"{c:.2f}" for c in wf["I"]))
+    put("AttiaWFLife", wf["pred_life"], "{:.0f}")
+    put("AttiaTopLife", wf["pred_attia_top"], "{:.0f}")
+    put("AttiaWFGain", 100 * (wf["pred_life"] / wf["pred_attia_top"] - 1), "{:.1f}")
+    s = d["spread"]
+    put("AttiaSD", s["within_protocol_sd"], "{:.0f}")
+    put("AttiaSDRel", 100 * s["within_protocol_sd"] / s["top5_range"][1], "{:.0f}")
+    put("AttiaTopLo", s["top5_range"][0], "{:.0f}")
+    put("AttiaTopHi", s["top5_range"][1], "{:.0f}")
+    put("AttiaAllLo", s["all_range"][0], "{:.0f}")
+    put("AttiaWorstLoss", 100 * (1 - s["all_range"][0] / s["all_range"][1]), "{:.0f}")
+    put("AttiaTopSpread", 100 * (s["top5_range"][1] / s["top5_range"][0] - 1), "{:.0f}")
+    beta = d["separable_fit"]["beta"]
+    put("AttiaBetaZero", "zero" if beta == 0 else f"{beta:.2e}")
+
+
 PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
            "StructHTwoBest", "StructAddTen", "StructAddForty", "StructBestFourBetter",
            "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread", "StructBestGainLo", "StructBestGainHi",
            "StructTimeEffLo", "StructTimeEffHi", "StructTempRatioLo", "StructTempRatioHi",
            "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
            "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges", "LoopBOMax",
-           "LoopGapObsMed", "LoopGapObsMax", "LoopGapStructMed", "LoopGapStructMax",
+           "LoopGapObsMed", "LoopGapObsMax", "LoopCILo", "LoopCIHi", "LoopGapStructMed", "LoopGapStructMax",
            "ThermRtwo", "ThermFloorCells", "ThermCells", "ThermWFComplete", "ThermN", "ThermBestLo",
            "ThermBestHi", "ThermDecLo", "ThermDecHi", "ThermTimeRise", "ThermTmaxLo", "ThermTmaxHi"]
 
@@ -255,6 +295,7 @@ def main():
     structure()
     loop()
     thermal()
+    attia()
     tex = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(NUM.items()))
     (OUT / "macros.tex").write_text(tex + "\n")
     (OUT / "numbers.json").write_text(json.dumps(NUM, indent=1))
