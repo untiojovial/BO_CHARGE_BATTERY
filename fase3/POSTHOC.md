@@ -9,3 +9,5 @@
 **Qué se hace.** Cada familia se cicla igual que en `cycles.py` (misma tensión de fondo, descansos, descarga con CV y objetivo del 20 %), pero en cada ciclo la escala del protocolo se reajusta a τ desde el estado envejecido. Para ello se usa una búsqueda secante en log(escala) con tolerancia del 0,3 %. Es lo que haría un cargador con un objetivo de tiempo. El resultado se informa junto al prerregistrado, no en su lugar.
 
 **Qué no cambia.** H10 se evalúa como estaba escrita, con `cycles_test.json`.
+
+*Corrección técnica (mismo día):* la primera ejecución de PH1 se detuvo en una condición con un error de PyBaMM: el vector de tiempo no era creciente al encadenar el descanso tras la carga. El descanso arranca ahora desde el último estado de la carga (`last_state`), igual que la descarga. No cambia nada del método, y se repitieron las cuatro condiciones.

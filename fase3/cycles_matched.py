@@ -84,7 +84,7 @@ def cycle_matched(cell, shape, x0, tau, v_bottom):
         scales.append(x)
         rest = pybamm.Simulation(cell.model, parameter_values=cell.pv,
                                  experiment=pybamm.Experiment([pybamm.step.rest(600)]))
-        sol = rest.solve(starting_solution=sol)
+        sol = rest.solve(starting_solution=sol.last_state)
         losses.append(_loss(sol))
         if losses[-1] >= loss_target:
             break
