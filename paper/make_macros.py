@@ -136,6 +136,17 @@ def structure():
                         / min(r[f]["damage"] for f in ("wf_cv", "dec_cv", "best4_cv")) - 1)
                  for r in rows)
     put("StructShapeSpread", spread)
+    best_gain = [100 * (1 - min(r[f]["damage"] for f in ("wf_cv", "dec_cv", "best4_cv"))
+                        / r["cccv"]["damage"]) for r in rows]
+    put("StructBestGainLo", min(best_gain)); put("StructBestGainHi", max(best_gain))
+    time_eff = []
+    for temp in (10.0, 40.0):
+        rs = sorted([r for r in rows if r["temp_c"] == temp], key=lambda r: r["stretch"])
+        time_eff.append(100 * (1 - rs[-1]["cccv"]["damage"] / rs[0]["cccv"]["damage"]))
+    put("StructTimeEffLo", min(time_eff), "{:.0f}"); put("StructTimeEffHi", max(time_eff), "{:.0f}")
+    ratio = [r10["cccv"]["damage"] / r40["cccv"]["damage"] for r10 in rows for r40 in rows
+             if r10["temp_c"] == 10.0 and r40["temp_c"] == 40.0 and r10["stretch"] == r40["stretch"]]
+    put("StructTempRatioLo", min(ratio)); put("StructTempRatioHi", max(ratio))
     put("StructDecBetter", sum(v < 0 for v in dec), "{:d}")
     put("StructN", len(rows), "{:d}")
     put("StructBestFourRuns", int(np.median([r["best4_cv"]["runs"] for r in rows])), "{:d}")
@@ -183,7 +194,8 @@ def loop():
 
 PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
            "StructHTwoBest", "StructAddTen", "StructAddForty", "StructBestFourBetter",
-           "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread",
+           "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread", "StructBestGainLo", "StructBestGainHi",
+           "StructTimeEffLo", "StructTimeEffHi", "StructTempRatioLo", "StructTempRatioHi",
            "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
            "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges"]
 
