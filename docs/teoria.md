@@ -73,7 +73,7 @@ $$y=\sum_k h_k s_k^{1-p}a_k+\varepsilon=w(s)^\top a+\varepsilon:$$
 * **Restricción de voltaje.** Se aproxima por un límite $u(q)$ estimado con cargas CC, que es conservador: un protocolo decreciente llega a SOC alto con menos sobrepotencial que una CC.
 * **Daño de un ciclo frente a vida útil.** Se optimiza el daño por carga. La vida útil depende además de no linealidades (codo de capacidad), que son la Idea 4.
 
-## 5. Relación con la literatura (Fase 0, provisional)
+## 5. Relación con la literatura (actualizada el 15 de diciembre de 2026)
 
 * **Abdollahi *et al.* (J. Power Sources 303, 2016)**: solución cerrada para el modelo OCV-R con coste tiempo + pérdidas. Con $R$ constante es nuestro caso $p=2$, $a$ constante, y el óptimo es CC. No tratan $a(q)$ general, $p\ne2$ ni límites dependientes del SOC.
 * **Boyd *et al.*, «Aging-aware battery control via convex optimization» (2025)**: formulación convexa con envejecimiento en ley de potencia, resuelta numéricamente en el tiempo. No usan el cambio al dominio del SOC, ni la forma cerrada, ni la cota de Hölder.
@@ -81,6 +81,10 @@ $$y=\sum_k h_k s_k^{1-p}a_k+\varepsilon=w(s)^\top a+\varepsilon:$$
 * **Warwick (Marco *et al.* 2019)**: diseño de perfiles con tasa de degradación por ciclo prefijada. Idea emparentada, sin optimalidad demostrada.
 * **Attia *et al.* (Nature 2020), Jiang *et al.* (Applied Energy 2022)**: BO sobre protocolos multipaso; el sustituto vive en el espacio de protocolos.
 * **Longitud termodinámica** (Salamon–Berry 1983, Sivak–Crooks 2012): no encontré su aplicación a la carga de baterías de ion-litio.
+* **Control *bang-ride*** (Park *et al.*, CDC 2020; Drummond *et al.*, arXiv 2301.07461; Shi *et al.*, arXiv 2508.09010; Mannattil y Mahadevan, arXiv 2609.00849): en carga de tiempo mínimo (o máxima carga transferida), el óptimo es corriente máxima hasta que una restricción se activa y después «cabalgarla». Es nuestro límite $\tau\to\sum_k h_k m_k$, en el que todos los tramos quedan saturados.
+* **Tasa de *plating* constante** (Zhu *et al.*, Energy 322, 2025, protocolo CQtCV): mantiene constante la tasa de *plating* antes de pasar a CV. El protocolo de «riesgo constante» de Argonne es Song *et al.*, Energy Environ. Sci. 14 (2021) 6564.
+
+**Corolario (tasa de daño constante).** En los tramos no saturados del óptimo, $a_k (I_k^\star)^p=\lambda/(p-1)$: la tasa de daño *por unidad de tiempo* es la misma en todos ellos. Es decir, el water-filling interpola entre el *bang-ride* (tiempo mínimo) y la heurística de tasa de daño constante, y esta última es óptima en los arcos interiores cuando el daño es aditivo con tasa potencial. Hasta donde he podido buscar (buscador web; Google Scholar e IEEE Xplore no eran accesibles), esta caracterización cerrada del compromiso tiempo–daño no está publicada.
 
 Lo que, hasta donde he podido ver, es nuevo: (i) la reformulación convexa en el dominio del SOC con solución cerrada de tipo water-filling para $a(q)$, $p$ y $u(q)$ generales; (ii) la cota de Hölder como frontera certificada tiempo–daño; (iii) la BO sobre la función $a(q)$ con observaciones lineales, KG cóncavo y certificado de regret; (iv) la verificación formal en Lean. Hay que repetir esta búsqueda con Google Scholar e IEEE Xplore antes de cualquier envío.
 
