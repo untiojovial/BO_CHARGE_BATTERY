@@ -301,9 +301,10 @@ def fig_fine():
         for f, ls in (("wf_cv", ":"), ("best12_cv", "-")):
             s = np.asarray(r[f].get("shape", []), dtype=float)
             if s.size == 12:
-                ax2.step(soc, s / s.max(), where="mid", color=color, ls=ls, lw=1.4)
+                ax2.step(soc, s / np.median(s), where="mid", color=color, ls=ls, lw=1.4)
     ax2.set_xlabel("SOC (%)")
-    ax2.set_ylabel("relative current")
+    ax2.set_ylabel("current / median current")
+    ax2.set_ylim(0, 2.4)
     ax2.set_title("(b) shapes: WF-CV dotted, best-12 solid", fontsize=9, loc="left")
     fig.savefig(OUT / "fine.pdf")
     plt.close(fig)
