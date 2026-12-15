@@ -27,11 +27,11 @@
 | 10 | La congelación de la fase 2 la hizo el mismo agente que desarrolló, sin custodio independiente, y hubo una desviación tras ver resultados a 10 °C. | Media | La desviación está documentada con su motivo, el log del intento fallido se conserva y la regla corregida no depende de los resultados. Lo ideal sería que otra persona repita `fase2/run_test.sh`. |
 | 11 | En 2b, geocharge solo propone formas iso-daño, que en este modelo ya están cerca de la mejor. Parte de su ventaja sobre la BO viene de esa estructura, no solo de aprender mejor. | Media | Se dice en la discusión. Un revisor puede pedir una BO con la misma familia de formas (p. ej. BO sobre los parámetros de a(q)) para separar ambos efectos. |
 | 12 | H3 (aditividad < 5 %) falló a 10 °C (5,4 %). El modelo aditivo es aproximado justo donde el *plating* importa más. | Media | Se reporta como fallo en el resumen y en el texto. Aun así, el lazo cerrado funcionó a 10 °C porque el desplazamiento constante y los rasgos de traza absorben parte del sesgo. |
-| 13 | El exploratorio térmico (25 °C, modelo concentrado, cargador a 3C) no es confirmatorio. | Baja | Etiquetado como exploratorio en la figura y en el protocolo. |
+| 13 | En el exploratorio con autocalentamiento (25 °C, modelo concentrado, 3C) el modelo separable falla: R² = 0,39 y WF-CV no completa en ninguna de las 4 condiciones. La conclusión «la forma importa poco» es solo isoterma. | Alta para la aplicación práctica | Se reporta en el texto, la figura, la discusión y la conclusión. Es la extensión teórica más urgente: a(q) debe depender de un estado térmico. |
 
 ## C. Comprobaciones hechas
 
-* Resultado de la fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16). Detalle en `results/fase2/RESULTADOS_FASE2.md`; el resumen del artículo da los cuatro.
+* Resultado de la fase 2 (test): H1 ✔ (5/6), H2 ✔, H3 ✘ a 10 °C y ✔ a 40 °C, H4 ✔ (16/16); exploratorio térmico: WF-CV no completa. Detalle en `results/fase2/RESULTADOS_FASE2.md`; el resumen del artículo da los cuatro.
 
 * Tests: `python -m pytest -q tests` (112).
 * Lean: `cd formal && lake build`, sin `sorry`; `#print axioms` muestra solo los tres estándar.

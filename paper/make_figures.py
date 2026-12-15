@@ -137,7 +137,7 @@ def fig_structure():
     extra = Path("results/fase2/structure_thermal.json")
     if extra.exists():
         rows += json.loads(extra.read_text())
-    conds = sorted({(r["temp_c"], r["thermal"]) for r in rows})
+    conds = sorted({(r["temp_c"], r["thermal"]) for r in rows}, key=lambda c: (c[1] != "isothermal", c[0]))
     fig, axes = plt.subplots(1, len(conds), figsize=(2.5 * len(conds), 2.6), sharey=True)
     axes = np.atleast_1d(axes)
     fams = [("wf_cv", "WF-CV", BLUE), ("dec_cv", "decreasing-CV", AQUA),
@@ -152,7 +152,12 @@ def fig_structure():
             ax.plot(x, y, "o-", color=color, label=label, ms=4)
         ax.axhline(0, color=MUTED, lw=1, ls="--")
         ax.set_xlabel(r"$\tau/\tau_{\min}$")
-        ax.set_title(f"{temp:.0f} °C, {thermal}", fontsize=9)
+        title = f"{temp:.0f} °C, {thermal}"
+        if thermal != "isothermal":
+            title += ", 3C (exploratory)"
+            ax.text(0.5, 0.94, "WF-CV: did not complete", transform=ax.transAxes, ha="center",
+                    fontsize=7, color=BLUE)
+        ax.set_title(title, fontsize=9)
     axes[0].set_ylabel("damage vs CC-CV at equal time (%)")
     axes[0].legend(fontsize=7)
     fig.savefig(OUT / "structure.pdf")

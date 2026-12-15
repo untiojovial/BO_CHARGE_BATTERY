@@ -52,7 +52,8 @@ cd formal && lake build                                      # Lean 4.19.0 + Mat
   * H2 ✔ con el tiempo más ajustado ya no pierde: −1,5 % y −1,1 %.
   * H3 ✘/✔ aditividad: error mediano 5,4 % a 10 °C (umbral 5 %, no se cumple) y 4,2 % a 40 °C.
   * H4 ✔ aprendiendo a(q) con 10 medidas de daño, geocharge gana a la BO de 4 tramos en 16 de 16 ejecuciones (mediana 3,6 %, Wilcoxon p = 1,5·10⁻⁵) y queda a un 0,2 % (mediana) de la mejor forma encontrada con cientos de simulaciones.
-  * Hallazgo de fondo: a tiempo igual, la forma del protocolo cambia el daño de una carga como mucho un 2–3 %; el tiempo de carga y la temperatura lo cambian varias veces.
+  * Hallazgo de fondo (isotermo): a tiempo igual, la forma del protocolo cambia el daño de una carga como mucho un 2–3 %; la temperatura lo cambia unas 3 veces y el tiempo de carga un ~28 %.
+  * Exploratorio con autocalentamiento (25 °C, modelo térmico concentrado, 3C): cargar más despacio daña *más* (+44 % de 1,15 a 2 τmín, coherente con que una carga lenta calienta menos la celda y favorece el *plating*); el modelo separable falla (R² = 0,39) y WF-CV no completa a tiempo. Aquí la forma sí pesa más: la mejor de 4 tramos gana a la CC-CV un 2–6 %. Añadir un estado térmico a la teoría es la extensión más importante.
   * Una desviación del protocolo (ajuste NNLS tras un fallo numérico a 40 °C) está documentada en [`fase2/PROTOCOLO_FASE2.md`](fase2/PROTOCOLO_FASE2.md).
 
 ## Estado

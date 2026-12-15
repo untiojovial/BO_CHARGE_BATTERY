@@ -2,8 +2,10 @@
 
 One deviation from the frozen protocol occurred. The first test run stopped at \SI{40}{\celsius} because unconstrained least squares returned a negative $a_k$ in the last SOC cell, which only two probe currents reach. The fit was changed to non-negative least squares, cells reached by fewer than three probe currents take $a_k$ from the nearest identified cell, the code was frozen again and the whole test was repeated. The \SI{10}{\celsius} results of the first run had been seen: WF-CV then damaged \StructAttemptLo--\StructAttemptHi\,\% less than CC-CV, against \StructTenLo--\StructTenHi\,\% after the change. Both runs and the deviation are documented in the repository.
 
+\paragraph{Exploratory: self-heating} At \SI{25}{\celsius} with a lumped thermal model and a 3C charger, the picture changes. Slower charges damaged more, not less: the damage of CC-CV rose by \ThermTimeRise\,\% from $1.15$ to $2\,\tau_{\min}$ while its peak temperature fell from \ThermTmaxHi{} to \ThermTmaxLo\,\si{\celsius}, consistent with self-heating suppressing plating. The separable model has no thermal state and cannot represent this. The power-law fit to the CC charges explained little of the variance ($R^2=\ThermRtwo$); in \ThermFloorCells{} of \ThermCells{} SOC cells the fitted current-dependent term was zero, the resulting WF-CV shape was extreme, and it could not meet the time budget in any of the \ThermN{} conditions. Shape mattered more here: the decreasing profile beat CC-CV by \ThermDecLo--\ThermDecHi\,\% and the four-window shape found on the simulator by \ThermBestLo--\ThermBestHi\,\%.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/structure.pdf}
-\caption{Phase 2a: damage of each shape relative to time-matched CC-CV (negative is better). The panel at \SI{25}{\celsius} with a lumped thermal model and a 3C charger is exploratory.}\label{fig:structure}
+\caption{Phase 2a: damage of each shape relative to time-matched CC-CV (negative is better). The panel at \SI{25}{\celsius} with a lumped thermal model and a 3C charger is exploratory; there WF-CV did not complete in time (see text).}\label{fig:structure}
 \end{figure}

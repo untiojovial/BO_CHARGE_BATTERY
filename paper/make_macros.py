@@ -214,13 +214,36 @@ def loop():
         put("LoopGapStructMax", float(np.max(gs)))
 
 
+def thermal():
+    """Exploratory 2a condition: 25 C, lumped thermal model, 3C charger."""
+    path = Path("results/fase2/structure_thermal.json")
+    if not path.exists():
+        return
+    rows = sorted(json.loads(path.read_text()), key=lambda r: r["stretch"])
+    put("ThermRtwo", max(r["fit"]["r2"] for r in rows), "{:.2f}")
+    floor = [sum(a <= 1e-5 * max(r["fit"]["a"]) for a in r["fit"]["a"]) for r in rows]
+    put("ThermFloorCells", max(floor), "{:d}")
+    put("ThermCells", len(rows[0]["fit"]["a"]), "{:d}")
+    put("ThermWFComplete", sum(bool(r["wf_cv"].get("complete")) for r in rows), "{:d}")
+    put("ThermN", len(rows), "{:d}")
+    best = [100 * (1 - r["best4_cv"]["damage"] / r["cccv"]["damage"]) for r in rows]
+    dec = [100 * (1 - r["dec_cv"]["damage"] / r["cccv"]["damage"]) for r in rows]
+    put("ThermBestLo", min(best)); put("ThermBestHi", max(best))
+    put("ThermDecLo", min(dec)); put("ThermDecHi", max(dec))
+    put("ThermTimeRise", 100 * (rows[-1]["cccv"]["damage"] / rows[0]["cccv"]["damage"] - 1), "{:.0f}")
+    tm = [r["cccv"]["t_max"] for r in rows]
+    put("ThermTmaxLo", min(tm), "{:.0f}"); put("ThermTmaxHi", max(tm), "{:.0f}")
+
+
 PENDING = ["StructHOneWins", "StructHOneN", "StructGainMax", "StructLossMax", "StructHTwoWorst",
            "StructHTwoBest", "StructAddTen", "StructAddForty", "StructBestFourBetter",
            "StructAttemptLo", "StructAttemptHi", "StructTenLo", "StructTenHi", "StructShapeSpread", "StructBestGainLo", "StructBestGainHi",
            "StructTimeEffLo", "StructTimeEffHi", "StructTempRatioLo", "StructTempRatioHi",
            "StructDecBetter", "StructN", "StructBestFourRuns", "LoopN", "LoopWins", "LoopMedRel",
            "LoopP", "LoopVerdict", "LoopRandMedRel", "LoopTimeCharges", "LoopBOMax",
-           "LoopGapObsMed", "LoopGapObsMax", "LoopGapStructMed", "LoopGapStructMax"]
+           "LoopGapObsMed", "LoopGapObsMax", "LoopGapStructMed", "LoopGapStructMax",
+           "ThermRtwo", "ThermFloorCells", "ThermCells", "ThermWFComplete", "ThermN", "ThermBestLo",
+           "ThermBestHi", "ThermDecLo", "ThermDecHi", "ThermTimeRise", "ThermTmaxLo", "ThermTmaxHi"]
 
 
 def main():
@@ -231,6 +254,7 @@ def main():
     pilot()
     structure()
     loop()
+    thermal()
     tex = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(NUM.items()))
     (OUT / "macros.tex").write_text(tex + "\n")
     (OUT / "numbers.json").write_text(json.dumps(NUM, indent=1))

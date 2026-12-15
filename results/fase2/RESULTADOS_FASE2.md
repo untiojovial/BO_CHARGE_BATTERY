@@ -45,6 +45,19 @@ Generado por `python -m fase2.report` a partir de `results/fase2/*.json`. Hipót
 * Frente a ms-rand: mediana de (ms-rand / geo-ts − 1) = +4.48 %
 * Cargas solo de tiempo por ejecución (mediana): 110
 
+## 2a · Térmico concentrado, 25 °C, cargador 3C (exploratorio)
+
+| T (°C) | térmico | τ/τmín | τ (min) | CC-CV (mAh) | WF-CV | dec-CV | mejor 4-CV | WF-CV vs CC-CV | dec-CV vs CC-CV | mejor 4-CV vs CC-CV | T máx WF-CV (°C) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 25 | lumped | 1.15 | 13.8 | 10.96 | **no completa** | 10.86 | 10.73 | +nan % | -0.95 % | -2.12 % | nan |
+| 25 | lumped | 1.3 | 15.6 | 11.85 | **no completa** | 11.75 | 11.44 | +nan % | -0.91 % | -3.49 % | nan |
+| 25 | lumped | 1.6 | 19.2 | 13.63 | **no completa** | 13.45 | 12.93 | +nan % | -1.31 % | -5.16 % | nan |
+| 25 | lumped | 2.0 | 24.0 | 15.81 | **no completa** | 15.66 | 14.90 | +nan % | -0.96 % | -5.73 % | nan |
+
+* **H1** WF-CV < CC-CV con τ ∈ {1,3; 1,6; 2,0}: 0 de 3 (criterio: ≥ 5 de 6) → exploratorio
+* **H2** WF-CV ≤ CC-CV con τ = 1,15: diferencias +nan % → exploratorio
+* **H3** aditividad 25 °C lumped: mediana nan % (n = 0, cargas a ±10 % de τ) → exploratorio
+
 ## 2a · Desarrollo, 25 °C
 
 | T (°C) | térmico | τ/τmín | τ (min) | CC-CV (mAh) | WF-CV | dec-CV | mejor 4-CV | WF-CV vs CC-CV | dec-CV vs CC-CV | mejor 4-CV vs CC-CV | T máx WF-CV (°C) |
