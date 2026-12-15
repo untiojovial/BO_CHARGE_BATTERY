@@ -15,3 +15,16 @@ Generado por `python -m fase2.report` a partir de `results/fase2/*.json`. Hipót
 * **H2** WF-CV ≤ CC-CV con τ = 1,15: diferencias -0.57 % → exploratorio
 * **H3** aditividad 25 °C isothermal: mediana nan % (n = 0, cargas a ±10 % de τ) → exploratorio
 
+## 2b · Desarrollo, 25 °C
+
+| T (°C) | τ/τmín | semilla | geo-ts | ms-bo | ms-rand | mejor observado (cualquier método) |
+|---|---|---|---|---|---|---|
+| 25 | 1.3 | 0 | **43.54** | 44.74 | 44.23 | 43.23 |
+| 25 | 1.3 | 1 | **43.26** | 46.24 | 43.82 | 43.18 |
+| 25 | 1.6 | 0 | **38.32** | 39.32 | 39.39 | 38.34 |
+| 25 | 1.6 | 1 | **38.57** | 42.12 | 38.80 | 38.31 |
+
+* **H4** geo-ts < ms-bo: gana en 4 de 4; mediana de (ms-bo / geo-ts − 1) = +4.82 %; Wilcoxon unilateral p = 0.0625 → exploratorio
+* Frente a ms-rand: mediana de (ms-rand / geo-ts − 1) = +1.44 %
+* Cargas solo de tiempo por ejecución (mediana): 110
+

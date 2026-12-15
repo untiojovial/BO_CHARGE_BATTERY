@@ -48,7 +48,7 @@ Puntuación: daño sin ruido, a tiempo τ, del protocolo recomendado. Semillas 0
 ## 5. Lo que mostró el desarrollo (25 °C, ya visto antes de congelar)
 
 * 2a: WF-CV dañó menos que CC-CV en los 4 tiempos (−0,6 % a −1,9 %), incluido ×1,15. Los perfiles decreciente-CV y mejor-4-CV quedaron entre 0,05 y 0,6 puntos por delante de WF-CV. No se ha cambiado nada para favorecer a WF-CV.
-* 2b: véase `results/fase2/loop_dev.json` (4 pares por método). Solo sirvió para comprobar que el código corre de principio a fin.
+* 2b: en 4 pares (τ ∈ {1,3; 1,6} × semillas 0–1), `geo-ts` recomendó protocolos con menos daño que `ms-bo` en los 4 (mediana +4,8 % para ms-bo) y que `ms-rand` (+1,4 %). Cada ejecución usó una mediana de 110 cargas solo de tiempo. El desarrollo solo sirvió para comprobar que el código corre de principio a fin; no se ajustó ningún parámetro con él.
 
 ## 6. Análisis
 
